@@ -79,7 +79,8 @@ void dmxGadget::setup(std::vector<BLEConfigItem*> additionalBLEConfigItems)
   }
 
   // Power the NeoPixel circuit, if it requires an amplifier circuit to be enabled (eg. Adafruit PropMaker).
-  if (_board.pins.neopixel_power) {
+  // Pins are -1 when the board has none (dmxGadget-boards.h); 0 is a valid GPIO.
+  if (_board.pins.neopixel_power >= 0) {
     pinMode(_board.pins.neopixel_power, OUTPUT);
     digitalWrite(_board.pins.neopixel_power, HIGH);
   }
