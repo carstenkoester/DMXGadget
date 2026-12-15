@@ -38,6 +38,7 @@ Using library Networking at version 3.2.0 in folder: C:\Users\carst\AppData\Loca
 #include "StatusLED.h"
 
 #include "dmxGadget-boards.h"
+#include "dmxGadget-slots.h"
 
 
 #define DEFAULT_SCAN_WDT_TIMEOUT               120   // 2 Minute watchdog timeout during scan phase
@@ -163,8 +164,9 @@ class sACNDmxGadget : public dmxGadget {
     void setup(std::vector<BLEConfigItem*> userConfigItems = {});
     void loop();
 
-    uint8_t getValue(unsigned int address) const { return (_dmxBuffer[address - 1]); };
-    void getValues(unsigned int startAddress, unsigned int length, void* buffer) const { memcpy(buffer, (void *)(_dmxBuffer + startAddress - 1), length); };
+    // DMX addresses are 1..512. Addresses outside that range (or before setup()) read as 0.
+    uint8_t getValue(unsigned int address) const { return dmxgadget_get_slot(_dmxBuffer, address); };
+    void getValues(unsigned int startAddress, unsigned int length, void* buffer) const { dmxgadget_get_slots(_dmxBuffer, startAddress, length, buffer); };
     unsigned long last_receive_millis() const { return _last_receive_millis; };
 
     const bool isLocked() const { return((recv.name()[0] != '\0') && (rxCount > 3)); }; // Wait for at least three valid packets before declaring victory
