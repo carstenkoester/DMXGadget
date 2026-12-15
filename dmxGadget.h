@@ -53,6 +53,18 @@ Using library Networking at version 3.2.0 in folder: C:\Users\carst\AppData\Loca
 #define DEFAULT_DMXNOW_UNIVERSE                  1
 
 #define DEFAULT_SACN_UNIVERSE                    1
+
+// Valid ranges for the BLE configuration items. Writes outside these are rejected, and a stored
+// value outside them falls back to the default (BLEUIntConfigItem min/max; needs a BLEConfig with
+// range support).
+#define DMX_ADDRESS_MIN                          1
+#define DMX_ADDRESS_MAX                        512
+#define UNIVERSE_MIN                             1   // sACN (E1.31) universes 1..63999; DMXNow
+#define UNIVERSE_MAX                         63999   //   reserves 64000..65535 the same way
+#define WIFI_CHANNEL_MIN                         1   // 2.4 GHz channels 1..13 (14 would need the
+#define WIFI_CHANNEL_MAX                        13   //   WiFi country set to JP)
+#define RF24_WDMX_ID_MIN                         0   // AUTO
+#define RF24_WDMX_ID_MAX                         7   // WHITE
 #define DEFAULT_SACN_SSID              "Change Me"
 #define DEFAULT_SACN_PASSPHRASE        "Change Me"
 
