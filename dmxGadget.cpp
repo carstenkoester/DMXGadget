@@ -21,7 +21,7 @@ Receiver sACNDmxGadget::recv(sacn);
 unsigned long sACNDmxGadget::rxCount = 0;
 unsigned long sACNDmxGadget::previousRxCount = 0;
 
-dmxGadget::dmxGadget(char* name, dmxgadget_board_t board, unsigned int led_count):
+dmxGadget::dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
   strip(led_count, -1, NEOPIXEL_LED_CONFIG),
   dmxAddress("DMX Address", DEFAULT_DMX_SLOT, DMX_ADDRESS_MIN, DMX_ADDRESS_MAX)
 {
@@ -126,7 +126,7 @@ void dmxGadget::onScan()
   _statusLED.blink(200);
 }
 
-rf24DmxGadget::rf24DmxGadget(char* name, dmxgadget_board_t board, unsigned int led_count):
+rf24DmxGadget::rf24DmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
   dmxGadget(name, board, led_count),
   receiver(RF24_PIN_CE, RF24_PIN_CSN),
   wdmxID("Radio ID", DEFAULT_RF24_WDMX_ID, RF24_WDMX_ID_MIN, RF24_WDMX_ID_MAX)
@@ -196,7 +196,7 @@ void rf24DmxGadget::loop()
 /*
  * DMXNow
  */
-DmxNowDmxGadget::DmxNowDmxGadget(char* name, dmxgadget_board_t board, unsigned int led_count):
+DmxNowDmxGadget::DmxNowDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
   dmxGadget(name, board, led_count),
   receiver(),
   universe("DMX Universe", DEFAULT_DMXNOW_UNIVERSE, UNIVERSE_MIN, UNIVERSE_MAX),
@@ -285,7 +285,7 @@ void DmxNowDmxGadget::loop()
 /*
  * sACN
  */
-sACNDmxGadget::sACNDmxGadget(char* name, dmxgadget_board_t board, unsigned int led_count):
+sACNDmxGadget::sACNDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
   dmxGadget(name, board, led_count),
   universe("DMX Universe", DEFAULT_SACN_UNIVERSE, UNIVERSE_MIN, UNIVERSE_MAX),
   ssid("Wifi SSID", DEFAULT_SACN_SSID, SACN_SSID_LENGTH),
