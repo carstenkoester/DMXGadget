@@ -87,7 +87,9 @@ class dmxGadget
 {
   public:
     dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
-    void setup(std::vector<BLEConfigItem*> additionalBLEConfigItems);
+    // sketchFile and buildTime default to the caller's file and compile time (the defaults are
+    // evaluated in the sketch), for the startup banner. Sketches don't pass them.
+    void setup(std::vector<BLEConfigItem*> additionalBLEConfigItems, const char* sketchFile, const char* buildTime);
     void loop();
 
     virtual uint8_t getValue(unsigned int address) const = 0;
@@ -129,7 +131,8 @@ class rf24DmxGadget : public dmxGadget {
   public:
     rf24DmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
 
-    void setup(std::vector<BLEConfigItem*> userConfigItems = {});
+    void setup(std::vector<BLEConfigItem*> userConfigItems = {},
+               const char* sketchFile = __builtin_FILE(), const char* buildTime = __DATE__ " " __TIME__);
     void loop();
 
     uint8_t getValue(unsigned int address) const { return receiver.getValue(address); };
@@ -151,7 +154,8 @@ class DmxNowDmxGadget : public dmxGadget {
   public:
     DmxNowDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
 
-    void setup(std::vector<BLEConfigItem*> userConfigItems = {});
+    void setup(std::vector<BLEConfigItem*> userConfigItems = {},
+               const char* sketchFile = __builtin_FILE(), const char* buildTime = __DATE__ " " __TIME__);
     void loop();
 
     uint8_t getValue(unsigned int address) const { return receiver.getValue(address); };
@@ -178,7 +182,8 @@ class sACNDmxGadget : public dmxGadget {
   public:
     sACNDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
 
-    void setup(std::vector<BLEConfigItem*> userConfigItems = {});
+    void setup(std::vector<BLEConfigItem*> userConfigItems = {},
+               const char* sketchFile = __builtin_FILE(), const char* buildTime = __DATE__ " " __TIME__);
     void loop();
 
     // DMX addresses are 1..512. Addresses outside that range (or before setup()) read as 0.

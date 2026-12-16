@@ -5,8 +5,22 @@
 
 #include <dmxGadget.h>
 
-#define __FILENAME__ (strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : \
-                      (strrchr(__FILE__, '\\') ? strrchr(__FILE__, '\\') + 1 : __FILE__))
+// "path/to/neopixel.ino.cpp" -> "neopixel.ino" (the IDE and PlatformIO compile a sketch as .ino.cpp)
+static std::string sketchName(const char* path)
+{
+  const char* base = path;
+  for (const char* p = path; *p; p++) {
+    if (*p == '/' || *p == '\\') {
+      base = p + 1;
+    }
+  }
+  std::string name(base);
+  const std::string suffix = ".ino.cpp";
+  if (name.size() > suffix.size() && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0) {
+    name.resize(name.size() - 4);
+  }
+  return name;
+}
 
 BLEConfig dmxGadget::config;
 StatusLED dmxGadget::_statusLED;
@@ -55,7 +69,7 @@ void dmxGadget::_reconfigureWDT(unsigned int timeout, bool panic) {
 #endif  
 }
 
-void dmxGadget::setup(std::vector<BLEConfigItem*> additionalBLEConfigItems)
+void dmxGadget::setup(std::vector<BLEConfigItem*> additionalBLEConfigItems, const char* sketchFile, const char* buildTime)
 {
   Serial.begin(115200);
   delay(500);
@@ -92,7 +106,7 @@ void dmxGadget::setup(std::vector<BLEConfigItem*> additionalBLEConfigItems)
 
   Serial.printf("Board type: %s\n", _board.display_name);
   Serial.printf("BLE name:   %s\n", config.getName().c_str());
-  Serial.printf("Compiled from Sketch file %s on %s %s\n", __FILENAME__, __DATE__, __TIME__);
+  Serial.printf("Compiled from Sketch file %s on %s\n", sketchName(sketchFile).c_str(), buildTime);
   #if defined(ARDUINO_BOARD_NAME)
     Serial.printf("Arduino IDE board name: %s\n", ARDUINO_BOARD_NAME);
   #else
@@ -133,13 +147,13 @@ rf24DmxGadget::rf24DmxGadget(const char* name, dmxgadget_board_t board, unsigned
 {
 };
 
-void rf24DmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems)
+void rf24DmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const char* sketchFile, const char* buildTime)
 {
   std::vector<BLEConfigItem*> extraConfigItems{
     &wdmxID
   };
   extraConfigItems.insert(extraConfigItems.end(), userConfigItems.begin(), userConfigItems.end());
-  dmxGadget::setup(extraConfigItems);
+  dmxGadget::setup(extraConfigItems, sketchFile, buildTime);
 
   // Start the receiver
   receiver.debug = true;
@@ -209,14 +223,14 @@ void DmxNowDmxGadget::onReceive()
   _last_receive_millis = millis();
 }
 
-void DmxNowDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems)
+void DmxNowDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const char* sketchFile, const char* buildTime)
 {
   std::vector<BLEConfigItem*> extraConfigItems{
     &channel,
     &universe
   };
   extraConfigItems.insert(extraConfigItems.end(), userConfigItems.begin(), userConfigItems.end());
-  dmxGadget::setup(extraConfigItems);
+  dmxGadget::setup(extraConfigItems, sketchFile, buildTime);
 
   // Start the receiver
   receiver.debug = true;
@@ -293,7 +307,7 @@ sACNDmxGadget::sACNDmxGadget(const char* name, dmxgadget_board_t board, unsigned
 {
 };
 
-void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems)
+void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const char* sketchFile, const char* buildTime)
 {
   std::vector<BLEConfigItem*> extraConfigItems{
     &ssid,
@@ -301,7 +315,7 @@ void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems)
     &universe
   };
   extraConfigItems.insert(extraConfigItems.end(), userConfigItems.begin(), userConfigItems.end());
-  dmxGadget::setup(extraConfigItems);
+  dmxGadget::setup(extraConfigItems, sketchFile, buildTime);
 
   // Start the receiver
   WiFi.mode(WIFI_STA);
