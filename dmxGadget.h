@@ -86,7 +86,7 @@ Using library Networking at version 3.2.0 in folder: C:\Users\carst\AppData\Loca
 class dmxGadget
 {
   public:
-    dmxGadget(char* name, dmxgadget_board_t board, unsigned int led_count = 0);
+    dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
     void setup(std::vector<BLEConfigItem*> additionalBLEConfigItems);
     void loop();
 
@@ -127,7 +127,7 @@ class dmxGadget
 
 class rf24DmxGadget : public dmxGadget {
   public:
-    rf24DmxGadget(char* name, dmxgadget_board_t board, unsigned int led_count = 0);
+    rf24DmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
 
     void setup(std::vector<BLEConfigItem*> userConfigItems = {});
     void loop();
@@ -149,7 +149,7 @@ class rf24DmxGadget : public dmxGadget {
 
 class DmxNowDmxGadget : public dmxGadget {
   public:
-    DmxNowDmxGadget(char* name, dmxgadget_board_t board, unsigned int led_count = 0);
+    DmxNowDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
 
     void setup(std::vector<BLEConfigItem*> userConfigItems = {});
     void loop();
@@ -176,7 +176,7 @@ class DmxNowDmxGadget : public dmxGadget {
 
 class sACNDmxGadget : public dmxGadget {
   public:
-    sACNDmxGadget(char* name, dmxgadget_board_t board, unsigned int led_count);
+    sACNDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
 
     void setup(std::vector<BLEConfigItem*> userConfigItems = {});
     void loop();
