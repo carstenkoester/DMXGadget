@@ -9,7 +9,7 @@
  * (gadget.strip is an Adafruit_NeoPixel). Pixel order: NEOPIXEL_LED_CONFIG in dmxGadget.h.
  * Configurable over Bluetooth LE for 60 s after power-up as "Color-xxxxxx".
  */
-#include <dmxGadget.h>
+#include <DmxNowDmxGadget.h>   // or sACNDmxGadget.h / rf24DmxGadget.h (see the Dimmer example)
 
 #define LED_COUNT  30
 

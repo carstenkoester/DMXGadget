@@ -19,7 +19,10 @@
   "frameworks": "arduino",
   "platforms": "espressif32",
   "headers": [
-    "dmxGadget.h"
+    "dmxGadget.h",
+    "DmxNowDmxGadget.h",
+    "sACNDmxGadget.h",
+    "rf24DmxGadget.h"
   ],
   "export": {
     "exclude": [
