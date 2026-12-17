@@ -336,6 +336,10 @@ void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const cha
       Serial.printf("Connected to WiFi SSID \"%s\" with IP address %s\n", ssid.value().c_str(), WiFi.localIP().toString().c_str());
     } else {
       Serial.printf("Timed out; starting over\n");
+      // Abort the pending attempt first: while the station is still connecting, the IDF refuses
+      // a new config ("sta is connecting, cannot set config"), so credentials changed over BLE
+      // in the meantime would only take effect after a reboot.
+      WiFi.disconnect();
     }
   }
   
