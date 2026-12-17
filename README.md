@@ -7,7 +7,7 @@ A dmxGadget sketch only drives its outputs. Receiving DMX wirelessly, configurat
 indication, the watchdog and battery monitoring are done for it:
 
 ```cpp
-#include <dmxGadget.h>
+#include <DmxNowDmxGadget.h>
 
 DmxNowDmxGadget gadget("Candle", DMXGADGET_BOARD_SPARKLE_MOTION_MINI);
 
@@ -32,6 +32,10 @@ The protocol is chosen at compile time by the gadget class (it usually depends o
 `sACNDmxGadget` uses wired Ethernet when the board definition has it (`DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`,
 `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO`; build the Olimex with the core's `esp32-poe-iso` board), and WiFi
 otherwise, including on the same hardware with the `..._NO_ETHERNET` board definitions.
+
+Each class has its own header, which needs only that protocol's library: `DmxNowDmxGadget.h`
+(DMXNow), `sACNDmxGadget.h` (sACN), `rf24DmxGadget.h` (WirelessDMXReceiver + RF24). `dmxGadget.h`
+includes all three and needs all of those libraries.
 
 All three offer the same interface to the sketch: `getValue(address)` and
 `getValues(startAddress, length, buffer)` with DMX addresses 1 to 512 (reads outside the
