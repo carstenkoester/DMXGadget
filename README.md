@@ -26,8 +26,12 @@ The protocol is chosen at compile time by the gadget class (it usually depends o
 | Class | Receives | From | Configurable over BLE |
 |---|---|---|---|
 | `DmxNowDmxGadget` | [DMXNow](https://github.com/carstenkoester/DMXNow) (ESP-NOW, a whole universe per packet) | a DMXNow transmitter (e.g. sACN over Ethernet in, DMXNow out) | DMX Address, DMX Universe, Wifi Channel |
-| `sACNDmxGadget` | sACN (E1.31) over WiFi | any lighting console or software that sends sACN, through a WiFi access point | DMX Address, DMX Universe, Wifi SSID, Wifi Passphrase |
+| `sACNDmxGadget` | sACN (E1.31) over WiFi, or over wired Ethernet on boards that have it | any lighting console or software that sends sACN, through a WiFi access point or the network | DMX Address, DMX Universe, Wifi SSID, Wifi Passphrase (WiFi only) |
 | `rf24DmxGadget` | [nRF24L01 wireless DMX](https://github.com/carstenkoester/WirelessDMXReceiver) | inexpensive commercial 2.4 GHz wireless DMX transmitters; needs an nRF24L01 module | DMX Address, Radio ID |
+
+`sACNDmxGadget` uses wired Ethernet when the board definition has it (`DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`,
+`DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO`; build the Olimex with the core's `esp32-poe-iso` board), and WiFi
+otherwise, including on the same hardware with the `..._NO_ETHERNET` board definitions.
 
 All three offer the same interface to the sketch: `getValue(address)` and
 `getValues(startAddress, length, buffer)` with DMX addresses 1 to 512 (reads outside the
