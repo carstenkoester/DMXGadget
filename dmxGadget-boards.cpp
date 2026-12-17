@@ -69,3 +69,43 @@ dmxgadget_board_t DMXGADGET_BOARD_SPARKLE_MOTION = {
     .button              = 0,
   }
 };
+// Waveshare ESP32-S3-ETH: W5500 on SPI. No user LED or button on the board.
+dmxgadget_board_t DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH = {
+  .display_name = "Waveshare ESP32-S3-ETH",
+  .pins = {
+  },
+  .eth = {
+    .begin = dmxgadget_eth_begin_w5500,
+    .sclk = 13,
+    .miso = 12,
+    .mosi = 11,
+    .cs   = 14,
+    .irq  = 10,
+    .rst  = 9,
+  }
+};
+
+dmxgadget_board_t DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH_NO_ETHERNET = {
+  .display_name = "Waveshare ESP32-S3-ETH, Ethernet not used",
+  .pins = {
+  }
+};
+
+// Olimex ESP32-POE-ISO: LAN8720 on the internal MAC; build with the core's esp32-poe-iso board
+// (its variant defines the PHY pins). User button on GPIO 34, no user LED.
+dmxgadget_board_t DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO = {
+  .display_name = "Olimex ESP32-POE-ISO",
+  .pins = {
+    .button = 34,
+  },
+  .eth = {
+    .begin = dmxgadget_eth_begin_internal,
+  }
+};
+
+dmxgadget_board_t DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO_NO_ETHERNET = {
+  .display_name = "Olimex ESP32-POE-ISO, Ethernet not used",
+  .pins = {
+    .button = 34,
+  }
+};

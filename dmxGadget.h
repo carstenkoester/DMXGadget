@@ -194,10 +194,15 @@ class sACNDmxGadget : public dmxGadget {
     const bool isLocked() const { return((recv.name()[0] != '\0') && (rxCount > 3)); }; // Wait for at least three valid packets before declaring victory
 
     BLEUIntConfigItem universe;
-    BLEStringConfigItem ssid;
-    BLEStringConfigItem passphrase;
+    BLEStringConfigItem ssid;        // WiFi only: not offered over BLE on boards with Ethernet
+    BLEStringConfigItem passphrase;  // WiFi only
 
-    static WiFiUDP sacn;
+    // True if the board receives sACN over wired Ethernet (board definition), else WiFi.
+    bool wired() const { return _board.eth.begin != nullptr; };
+    // The gadget's IP address (Ethernet or WiFi).
+    IPAddress localIP() const { return wired() ? (_eth ? _eth->localIP() : IPAddress()) : WiFi.localIP(); };
+
+    static WiFiUDP sacn;             // NetworkUDP: works over WiFi and Ethernet alike
     static Receiver recv;
 
   protected:
@@ -209,6 +214,10 @@ class sACNDmxGadget : public dmxGadget {
 
     TaskHandle_t _sACNReceiveTask;
     esp_task_wdt_user_handle_t wdt_handle;
+    void _wifiBegin();
+    void _ethernetBegin();
+    NetworkInterface* _eth = nullptr;
+    String _networkStatus() const;
     static void _startSACNReceiveThread(void*);
     void _sACNReceiveLoop();    
 };
