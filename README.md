@@ -26,6 +26,16 @@ complete, buildable props and transmitters, parts lists, setup guides and measur
 
 The protocol is chosen at compile time by the gadget class (it usually depends on the hardware):
 
+```mermaid
+flowchart TD
+    sketch["Your sketch<br/>(drives the outputs)"] --> gadget
+    gadget["DmxNowDmxGadget / sACNDmxGadget / rf24DmxGadget<br/>(board table, status LED, watchdog, battery)"]
+    gadget --> dmxnow["DMXNow<br/>(ESP-NOW)"]
+    gadget --> sacn["sACN<br/>(WiFi or Ethernet)"]
+    gadget --> wdmx["WirelessDMXReceiver<br/>(nRF24L01)"]
+    gadget --> ble["BLEConfig<br/>(settings over Bluetooth LE)"]
+```
+
 | Class | Receives | From | Configurable over BLE |
 |---|---|---|---|
 | `DmxNowDmxGadget` | [DMXNow](https://github.com/carstenkoester/DMXNow) (ESP-NOW, a whole universe per packet) | a DMXNow transmitter (e.g. sACN over Ethernet in, DMXNow out) | DMX Address, DMX Universe, Wifi Channel |
