@@ -59,7 +59,7 @@ universe return 0), so a sketch can switch protocols by changing the class name.
   or status NeoPixel.
 - **Watchdog**: the board restarts when it hangs, or when it receives nothing for 20 s after
   having locked onto a transmitter (2 minutes while still searching).
-- **Battery monitoring** on boards with a battery voltage pin (Huzzah32).
+- **Battery monitoring** on boards with a battery voltage pin (Huzzah32, Feather ESP32 V2).
 - **NeoPixel strip**: with a LED count in the constructor, `gadget.strip` is an
   `Adafruit_NeoPixel` on the board's NeoPixel data pin, ready to use.
 - **Status line** on the serial port every 5 s: reception counters, errors, battery, BLE state.
@@ -73,6 +73,7 @@ Pin assignments come from a small board table (`dmxGadget-boards.h`):
 | `DMXGADGET_BOARD_SPARKLE_MOTION_MINI` | Adafruit Sparkle Motion Mini |
 | `DMXGADGET_BOARD_SPARKLE_MOTION` | Adafruit Sparkle Motion |
 | `DMXGADGET_BOARD_HUZZAH32` (`_NO_STATUS`) | Adafruit HUZZAH32 Feather |
+| `DMXGADGET_BOARD_FEATHER_ESP32_V2` | Adafruit Feather ESP32 V2 |
 | `DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24` | HUZZAH32 with PropMaker FeatherWing and nRF24L01 adapter |
 | `DMXGADGET_BOARD_HUZZAH32_RF24` | HUZZAH32 with nRF24L01 adapter |
 | `DMXGADGET_BOARD_XIAO_ESP32S3` (`_NO_STATUS_LED`) | Seeed XIAO ESP32-S3 |

@@ -37,6 +37,17 @@ dmxgadget_board_t DMXGADGET_BOARD_HUZZAH32_NO_STATUS = {
   }
 };
 
+// The onboard NeoPixel (GPIO 0) is not used as a status LED: it needs NEOPIXEL_I2C_POWER
+// (GPIO 2) switched on, and neopixel_power is the power pin of the attached strip.
+dmxgadget_board_t DMXGADGET_BOARD_FEATHER_ESP32_V2 = {
+  .display_name = "Adafruit Feather ESP32 V2",
+  .pins = {
+    .battery_voltage = 35,   // A13
+    .status_led      = 13,
+    .button          = 38,
+  }
+};
+
 dmxgadget_board_t DMXGADGET_BOARD_XIAO_ESP32S3 = {
   .display_name = "XIAO ESP32-S3",
   .pins = {
