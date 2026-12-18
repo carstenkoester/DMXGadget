@@ -53,6 +53,7 @@ extern dmxgadget_board_t DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24;
 extern dmxgadget_board_t DMXGADGET_BOARD_HUZZAH32_RF24;
 extern dmxgadget_board_t DMXGADGET_BOARD_HUZZAH32;
 extern dmxgadget_board_t DMXGADGET_BOARD_HUZZAH32_NO_STATUS;
+extern dmxgadget_board_t DMXGADGET_BOARD_FEATHER_ESP32_V2;
 extern dmxgadget_board_t DMXGADGET_BOARD_XIAO_ESP32S3;
 extern dmxgadget_board_t DMXGADGET_BOARD_XIAO_ESP32S3_NO_STATUS_LED;
 extern dmxgadget_board_t DMXGADGET_BOARD_SPARKLE_MOTION_MINI;
