@@ -19,6 +19,9 @@ void loop() {
 }
 ```
 
+dmxGadget is part of [dmx-gadgets](https://github.com/carstenkoester/dmx-gadgets): look there for
+complete, buildable props and transmitters, parts lists, setup guides and measurements.
+
 ## Protocols
 
 The protocol is chosen at compile time by the gadget class (it usually depends on the hardware):
@@ -76,6 +79,8 @@ Pin assignments come from a small board table (`dmxGadget-boards.h`):
 | `DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24` | HUZZAH32 with PropMaker FeatherWing and nRF24L01 adapter |
 | `DMXGADGET_BOARD_HUZZAH32_RF24` | HUZZAH32 with nRF24L01 adapter |
 | `DMXGADGET_BOARD_XIAO_ESP32S3` (`_NO_STATUS_LED`) | Seeed XIAO ESP32-S3 |
+| `DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH` (`_NO_ETHERNET`) | Waveshare ESP32-S3-ETH (W5500 Ethernet) |
+| `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO` (`_NO_ETHERNET`) | Olimex ESP32-POE-ISO (LAN8720 Ethernet) |
 
 The nRF24L01 is expected on CE = GPIO 25, CSN = GPIO 4 and the default SPI pins (see the adapter
 PCB in WirelessDMXReceiver).
