@@ -87,7 +87,7 @@ universe return 0), so a sketch can switch protocols by changing the class name.
   ~22.5 ms (~44 updates per second, about the rate of a full DMX universe), and longer strips
   cannot follow every DMX frame. Set `maxLedCount` before `setup()` to allow more, or to 0 for
   no "LED Count" setting (sketches laid out per pixel).
-- **Status line** on the serial port every 5 s: reception counters, errors, battery, BLE state.
+- **Status line** on the serial port every 5 s: reception counters, errors, CPU load per core, battery, BLE state.
 
 ## Boards
 
