@@ -35,6 +35,9 @@
 // rate of a full DMX universe. Longer strips cannot follow every DMX frame.
 #define DEFAULT_MAX_LED_COUNT                  750
 
+// fatalError() codes: the status LED blinks the code (n blinks, pause), then the gadget restarts.
+#define DMXGADGET_ERROR_RADIO_MISSING            2   // nRF24L01 not responding (rf24DmxGadget)
+
 // Valid ranges for the BLE configuration items. Writes outside these are rejected, and a stored
 // value outside them falls back to the default (BLEUIntConfigItem min/max; needs a BLEConfig with
 // range support).
