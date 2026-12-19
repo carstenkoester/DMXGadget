@@ -15,7 +15,7 @@ DmxNowDmxGadget::DmxNowDmxGadget(const char* name, dmxgadget_board_t board, unsi
   dmxGadget(name, board, led_count),
   receiver(),
   universe("DMX Universe", DMXNOW_DEFAULT_UNIVERSE, UNIVERSE_MIN, UNIVERSE_MAX),
-  channel("Wifi Channel", DMXNOW_DEFAULT_WIFI_CHANNEL, WIFI_CHANNEL_MIN, WIFI_CHANNEL_MAX)
+  channel("Wifi Channel", DMXNOW_WIFI_CHANNEL_AUTO, DMXNOW_WIFI_CHANNEL_AUTO, WIFI_CHANNEL_MAX)
 {
 };
 
@@ -70,8 +70,8 @@ void DmxNowDmxGadget::loop()
       unsigned int deltaMillis = currentMillis-previousMillis;
       const uint8_t* xmtr_mac = receiver.getXmtr();
 
-      Serial.printf("DMXNow Channel %d, Univ %d, Addr %d, Lock %d, Xmtr %02x:%02x:%02x:%02x:%02x:%02x, RSSI %d, Uptime: %d, RxCount: %d (+%d, %.2f/sec), invalid %d (+%d, %.2f/sec, %.2f%%), seq err %d (+%d, %.2f/sec, %.2f%%), wrong univ %d (+%d, %.2f/sec, %.2f%%), loop %d (+%d, %.2f/sec), bat %.2fV (%d%%), BLE act %d\n",
-        channel.value(),
+      Serial.printf("DMXNow Channel %d%s, Univ %d, Addr %d, Lock %d, Xmtr %02x:%02x:%02x:%02x:%02x:%02x, RSSI %d, Uptime: %d, RxCount: %d (+%d, %.2f/sec), invalid %d (+%d, %.2f/sec, %.2f%%), seq err %d (+%d, %.2f/sec, %.2f%%), wrong univ %d (+%d, %.2f/sec, %.2f%%), loop %d (+%d, %.2f/sec), bat %.2fV (%d%%), BLE act %d\n",
+        receiver.wifiChannel, (channel.value() == DMXNOW_WIFI_CHANNEL_AUTO) ? " (auto)" : "",
         universe.value(),
         dmxAddress.value(),
         receiver.isLocked(),
