@@ -37,6 +37,7 @@
 
 // fatalError() codes: the status LED blinks the code (n blinks, pause), then the gadget restarts.
 #define DMXGADGET_ERROR_RADIO_MISSING            2   // nRF24L01 not responding (rf24DmxGadget)
+#define DEFAULT_STATUS_LED_BRIGHTNESS          100   // percent; 0 keeps the status LED off
 
 // Valid ranges for the BLE configuration items. Writes outside these are rejected, and a stored
 // value outside them falls back to the default (BLEUIntConfigItem min/max; needs a BLEConfig with
@@ -71,6 +72,7 @@ class dmxGadget
     Battery18650Stats* battery = nullptr;
 
     BLEUIntConfigItem dmxAddress;
+    BLEUIntConfigItem statusLedBrightness;   // "Status LED Brightness", 0..100 %, 0 = off
 
     unsigned int bleConfigDisableSeconds = DEFAULT_BLE_CONFIG_DISABLE_SECONDS;
     unsigned int statusSeconds = DEFAULT_STATUS_SECONDS;
