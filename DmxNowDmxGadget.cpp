@@ -14,8 +14,8 @@ unsigned long DmxNowDmxGadget::_last_receive_millis = 0;
 DmxNowDmxGadget::DmxNowDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
   dmxGadget(name, board, led_count),
   receiver(),
-  universe("DMX Universe", DEFAULT_DMXNOW_UNIVERSE, UNIVERSE_MIN, UNIVERSE_MAX),
-  channel("Wifi Channel", DEFAULT_DMXNOW_WIFI_CHANNEL, WIFI_CHANNEL_MIN, WIFI_CHANNEL_MAX)
+  universe("DMX Universe", DMXNOW_DEFAULT_UNIVERSE, UNIVERSE_MIN, UNIVERSE_MAX),
+  channel("Wifi Channel", DMXNOW_DEFAULT_WIFI_CHANNEL, WIFI_CHANNEL_MIN, WIFI_CHANNEL_MAX)
 {
 };
 

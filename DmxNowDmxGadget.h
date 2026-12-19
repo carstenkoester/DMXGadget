@@ -12,8 +12,8 @@
 #include <DMXNow_Receiver.h>
 #include <WiFi.h>
 
-#define DEFAULT_DMXNOW_WIFI_CHANNEL              1
-#define DEFAULT_DMXNOW_UNIVERSE                  1
+// Default WiFi channel and universe: DMXNOW_DEFAULT_WIFI_CHANNEL and DMXNOW_DEFAULT_UNIVERSE from
+// DMXNow.h, the same as the DMXNow transmitter's.
 
 class DmxNowDmxGadget : public dmxGadget {
   public:
