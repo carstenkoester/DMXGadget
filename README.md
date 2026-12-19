@@ -42,6 +42,9 @@ flowchart TD
 | `sACNDmxGadget` | sACN (E1.31) over WiFi, or over wired Ethernet on boards that have it | any lighting console or software that sends sACN, through a WiFi access point or the network | DMX Address, DMX Universe, Wifi SSID, Wifi Passphrase (WiFi only) |
 | `rf24DmxGadget` | [nRF24L01 wireless DMX](https://github.com/carstenkoester/WirelessDMXReceiver) | inexpensive commercial 2.4 GHz wireless DMX transmitters; needs an nRF24L01 module | DMX Address, Radio ID |
 
+`DmxNowDmxGadget` starts on WiFi channel 1 and universe 1, the DMXNow transmitter's defaults
+(both defined in DMXNow), so a gadget and a transmitter with default settings work together.
+
 `sACNDmxGadget` uses wired Ethernet when the board definition has it (`DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`,
 `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO`; build the Olimex with the core's `esp32-poe-iso` board), and WiFi
 otherwise, including on the same hardware with the `..._NO_ETHERNET` board definitions.
