@@ -47,6 +47,8 @@ flowchart TD
 transmitter sending its universe (a few seconds), so a gadget with default settings finds a
 transmitter on any channel. Set 1-13 to fix the channel instead.
 
+All three also have "Status LED Brightness" ("LED Count" too with a NeoPixel strip, see below), plus any settings the sketch adds.
+
 `sACNDmxGadget` uses wired Ethernet when the board definition has it (`DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`,
 `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO`; build the Olimex with the core's `esp32-poe-iso` board), and WiFi
 otherwise, including on the same hardware with the `..._NO_ETHERNET` board definitions.
@@ -75,7 +77,9 @@ universe return 0), so a sketch can switch protocols by changing the class name.
   compete with WiFi/ESP-NOW for the radio during the show.
 - **Status LED**: shows scanning, receiving and configuration states on the board's status LED
   or status NeoPixel. Fatal errors blink a code (n blinks, pause), then the board restarts:
-  2 blinks = the nRF24L01 does not respond (rf24DmxGadget).
+  2 blinks = the nRF24L01 does not respond (rf24DmxGadget). The BLE setting "Status LED
+  Brightness" (0-100 %, default 100) dims it; 0 keeps it off in every state, for a dark stage.
+  Power and charge LEDs that software cannot switch stay on (tape).
 - **Watchdog**: the board restarts when it hangs, or when it receives nothing for 20 s after
   having locked onto a transmitter (2 minutes while still searching).
 - **Battery monitoring** on boards with a battery voltage pin (Huzzah32, Feather ESP32 V2).

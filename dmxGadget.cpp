@@ -27,7 +27,8 @@ StatusLED dmxGadget::_statusLED;
 
 dmxGadget::dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
   strip(led_count, -1, NEOPIXEL_LED_CONFIG),
-  dmxAddress("DMX Address", DEFAULT_DMX_SLOT, DMX_ADDRESS_MIN, DMX_ADDRESS_MAX)
+  dmxAddress("DMX Address", DEFAULT_DMX_SLOT, DMX_ADDRESS_MIN, DMX_ADDRESS_MAX),
+  statusLedBrightness("Status LED Brightness", DEFAULT_STATUS_LED_BRIGHTNESS, 0, 100)
 {
   _ledCount = led_count;
   _appName = name;
@@ -83,6 +84,8 @@ void dmxGadget::setup(std::vector<BLEConfigItem*> additionalBLEConfigItems, cons
   for(typename std::vector<BLEConfigItem*>::iterator iter = additionalBLEConfigItems.begin(); iter != additionalBLEConfigItems.end(); ++iter) {
     config.addItem(**iter);
   }
+  config.addItem(statusLedBrightness);
+  _statusLED.setBrightness(statusLedBrightness.value());
   config.advertise();
 
   // Start the strip
@@ -124,6 +127,7 @@ void dmxGadget::loop() {
     _applyBleTimeout();   // changed at run time (e.g. a diagnostic sketch)
   }
   config.loop();            // closes the configuration window when its time is up
+  _statusLED.setBrightness(statusLedBrightness.value());   // a change over BLE applies at once
 
   outputLoopCount++;
 }
