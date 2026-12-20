@@ -10,7 +10,8 @@
 #include "sACNDmxGadget.h"
 
 unsigned long sACNDmxGadget::_last_receive_millis = 0;
-uint8_t* sACNDmxGadget::_dmxBuffer = nullptr;
+uint8_t sACNDmxGadget::_dmxBuffer[DMXGADGET_SLOTS];
+portMUX_TYPE sACNDmxGadget::_bufferLock = portMUX_INITIALIZER_UNLOCKED;
 
 WiFiUDP sACNDmxGadget::sacn;
 Receiver sACNDmxGadget::recv(sacn);
@@ -44,8 +45,6 @@ void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const cha
   } else {
     _wifiBegin();
   }
-
-  _dmxBuffer = recv.dmx();
 
   recv.begin(universe.value());
 
@@ -172,6 +171,13 @@ void sACNDmxGadget::loop()
   }
 }
 
+void sACNDmxGadget::getValues(unsigned int startAddress, unsigned int length, void* buffer) const
+{
+  portENTER_CRITICAL(&_bufferLock);
+  dmxgadget_get_slots(_dmxBuffer, startAddress, length, buffer);
+  portEXIT_CRITICAL(&_bufferLock);
+}
+
 void sACNDmxGadget::_startSACNReceiveThread(void* _this)
 {
   ((sACNDmxGadget*)_this)->_sACNReceiveLoop();
@@ -179,12 +185,22 @@ void sACNDmxGadget::_startSACNReceiveThread(void* _this)
 
 void sACNDmxGadget::_sACNReceiveLoop()
 {
+  bool haveSource = false;
   while(true) {
     if (recv.update()) {
       _last_receive_millis = millis();
       rxCount++;
-      _dmxBuffer = recv.dmx(); // Not sure if this pointer ever changes or if we could do that one in setup and be done with it?
+      haveSource = true;
+      portENTER_CRITICAL(&_bufferLock);
+      recv.dmx(_dmxBuffer);   // copies the 512 slots
+      portEXIT_CRITICAL(&_bufferLock);
       esp_task_wdt_reset_user(wdt_handle);
+    } else if (haveSource && recv.name()[0] == '\0') {
+      // The library timed the source out (2.5 s without data) and cleared its slots: so do we.
+      haveSource = false;
+      portENTER_CRITICAL(&_bufferLock);
+      memset(_dmxBuffer, 0, sizeof(_dmxBuffer));
+      portEXIT_CRITICAL(&_bufferLock);
     }
   }
 }

@@ -30,7 +30,9 @@ class sACNDmxGadget : public dmxGadget {
 
     // DMX addresses are 1..512. Addresses outside that range (or before setup()) read as 0.
     uint8_t getValue(unsigned int address) const { return dmxgadget_get_slot(_dmxBuffer, address); };
-    void getValues(unsigned int startAddress, unsigned int length, void* buffer) const { dmxgadget_get_slots(_dmxBuffer, startAddress, length, buffer); };
+    // Copies slots that all come from the same sACN packet: the receive task (core 0) cannot
+    // update the buffer while this copies.
+    void getValues(unsigned int startAddress, unsigned int length, void* buffer) const;
     unsigned long last_receive_millis() const { return _last_receive_millis; };
 
     const bool isLocked() const { return((recv.name()[0] != '\0') && (rxCount > 3)); }; // Wait for at least three valid packets before declaring victory
@@ -52,7 +54,8 @@ class sACNDmxGadget : public dmxGadget {
     static unsigned long previousRxCount;
 
     static unsigned long _last_receive_millis;
-    static uint8_t* _dmxBuffer;
+    static uint8_t _dmxBuffer[DMXGADGET_SLOTS];   // copy of the last packet's slots
+    static portMUX_TYPE _bufferLock;              // receive task (writes) vs. getValues() (reads)
 
     TaskHandle_t _sACNReceiveTask;
     esp_task_wdt_user_handle_t wdt_handle;
