@@ -201,6 +201,11 @@ void sACNDmxGadget::_sACNReceiveLoop()
       portENTER_CRITICAL(&_bufferLock);
       memset(_dmxBuffer, 0, sizeof(_dmxBuffer));
       portEXIT_CRITICAL(&_bufferLock);
+    } else {
+      // Nothing arrived: sleep one tick (1 ms) instead of polling the socket continuously,
+      // which kept core 0 about half busy. lwIP queues packets that arrive meanwhile. (The
+      // Arduino UDP class offers no way to wait for a packet.)
+      vTaskDelay(1);
     }
   }
 }
