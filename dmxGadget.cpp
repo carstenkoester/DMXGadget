@@ -44,20 +44,12 @@ dmxGadget::dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led
 };
 
 void dmxGadget::_reconfigureWDT(unsigned int timeout, bool panic) {
-  #if ESP_ARDUINO_VERSION_MAJOR == 3
   esp_task_wdt_config_t twdt_config = {
       .timeout_ms = timeout * 1000,
       .idle_core_mask = 0x03,    // Bitmask of all cores
       .trigger_panic = panic,
   };
   esp_task_wdt_reconfigure(&twdt_config);
-#else
-  if (panic) {
-    esp_task_wdt_init(timeout, true);
-  } else {
-    esp_task_wdt_deinit();
-  }
-#endif  
 }
 
 void dmxGadget::setup(std::vector<BLEConfigItem*> additionalBLEConfigItems, const char* sketchFile, const char* buildTime)
