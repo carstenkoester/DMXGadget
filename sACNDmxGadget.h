@@ -18,7 +18,7 @@
 #define DEFAULT_SACN_PASSPHRASE        "Change Me"
 
 #define SACN_SSID_LENGTH                        32
-#define SACN_PASSPHRASE_LENGTH                  32
+#define SACN_PASSPHRASE_LENGTH                  63   // WPA2/WPA3 passphrases: 8..63 characters
 
 class sACNDmxGadget : public dmxGadget {
   public:
