@@ -58,7 +58,7 @@ void dmxGadget::setup(std::vector<BLEConfigItem*> additionalBLEConfigItems, cons
   delay(500);
   Serial.printf("Starting up!\n");
 
-  // Enable WDT and startus LED
+  // Enable WDT and status LED
   _reconfigureWDT(DEFAULT_SCAN_WDT_TIMEOUT);
   _statusLED.setup(_board.pins.status_led);
 

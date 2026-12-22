@@ -126,9 +126,9 @@ Needs the Arduino ESP32 core **3.3 or later** (DMXNow uses ESP-NOW v2 packets).
   [DMXNow](https://github.com/carstenkoester/DMXNow),
   [WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver) and this
   library into your `libraries` folder, and from the Library Manager: Adafruit NeoPixel,
-  Battery_18650_Stats, NimBLE-Arduino, RF24, RingBuffer, sACN. The default partition scheme
-  fits: a gadget is about 1.2 MB of the 1.25 MB app partition, and the default scheme leaves
-  room for over-the-air updates.
+  Battery_18650_Stats, NimBLE-Arduino, RF24, RingBuffer, sACN. Choose
+  Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA) if the board offers it: a gadget
+  is about 1.2 MB, which nearly fills the default scheme's 1.25 MB app partition.
 - **PlatformIO**: `lib_deps = https://github.com/carstenkoester/dmxGadget.git` (pulls in the
   rest) and a platform with the Arduino ESP32 core 3.3+
   such as [pioarduino](https://github.com/pioarduino/platform-espressif32).
