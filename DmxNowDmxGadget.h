@@ -37,7 +37,6 @@ class DmxNowDmxGadget : public dmxGadget {
   protected:
     unsigned long previousRxCount = 0;
     unsigned long previousInvalid = 0;
-    unsigned long previousOverruns = 0;
     unsigned long previousSeqErrors = 0;
     unsigned long previousWrongUniverse = 0;
 

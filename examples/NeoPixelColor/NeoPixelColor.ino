@@ -6,7 +6,7 @@
  * (red, green, blue starting at the configured DMX address).
  *
  * The strip is on the board's NeoPixel data pin (dmxGadget-boards.h); dmxGadget sets it up
- * (gadget.strip is an Adafruit_NeoPixel). Pixel order: NEOPIXEL_LED_CONFIG in dmxGadget.h.
+ * (gadget.strip is an Adafruit_NeoPixel). Pixel order: NEOPIXEL_LED_CONFIG in dmxGadget-base.h.
  * Configurable over Bluetooth LE for 60 s after power-up as "Color-xxxxxx".
  */
 #include <DmxNowDmxGadget.h>   // or sACNDmxGadget.h / rf24DmxGadget.h (see the Dimmer example)

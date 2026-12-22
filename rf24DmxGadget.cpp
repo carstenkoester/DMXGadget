@@ -79,8 +79,4 @@ void rf24DmxGadget::loop()
   }
 }
 
-/*
- * DMXNow
- */
-
 #endif

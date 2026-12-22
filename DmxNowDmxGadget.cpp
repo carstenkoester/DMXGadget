@@ -63,7 +63,6 @@ void DmxNowDmxGadget::loop()
     if (currentMillis > (previousMillis + (statusSeconds * 1000))) {
       unsigned long rxCount = receiver.rxCount();
       unsigned long rxInvalid = receiver.rxInvalid();
-      unsigned long overruns = receiver.rxOverruns();
       unsigned long seqErrors = receiver.rxSeqErrors();
       unsigned long wrongUniverse = receiver.rxWrongUniverse();
 
@@ -90,16 +89,11 @@ void DmxNowDmxGadget::loop()
       previousMillis = currentMillis;
       previousRxCount = rxCount;
       previousInvalid = rxInvalid;
-      previousOverruns = overruns;
       previousSeqErrors = seqErrors;
       previousWrongUniverse = wrongUniverse;
       previousOutputLoopCount = outputLoopCount;
     }
   }
 }
-
-/*
- * sACN
- */
 
 #endif

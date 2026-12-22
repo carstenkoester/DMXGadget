@@ -25,7 +25,7 @@
 
 
 #define DEFAULT_SCAN_WDT_TIMEOUT               120   // 2 Minute watchdog timeout during scan phase
-#define DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT        20   // 30-second watchdog timeout after we've locked on a receiver
+#define DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT        20   // 20-second watchdog timeout after we've locked on a transmitter
 
 #define DEFAULT_BLE_CONFIG_DISABLE_SECONDS      60   // Disable BLE configuration after one minute uptime
 #define DEFAULT_STATUS_SECONDS                   5   // Print status update every n seconds. Set to zero to disable.
@@ -40,8 +40,7 @@
 #define DEFAULT_STATUS_LED_BRIGHTNESS          100   // percent; 0 keeps the status LED off
 
 // Valid ranges for the BLE configuration items. Writes outside these are rejected, and a stored
-// value outside them falls back to the default (BLEUIntConfigItem min/max; needs a BLEConfig with
-// range support).
+// value outside them falls back to the default (BLEUIntConfigItem min/max).
 #define DMX_ADDRESS_MIN                          1
 #define DMX_ADDRESS_MAX                        512
 #define UNIVERSE_MIN                             1   // sACN (E1.31) universes 1..63999; DMXNow

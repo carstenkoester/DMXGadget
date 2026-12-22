@@ -52,11 +52,11 @@ void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const cha
 
   _reconfigureWDT(DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT);
 
-  // Start the output task
+  // Start the receive task
   xTaskCreatePinnedToCore(
     _startSACNReceiveThread, /* Function to implement the task */
     "sACN Receive Thread",   /* Name of the task */
-    10000,                   /* Stack size in words */
+    10000,                   /* Stack size in bytes */
     this,                    /* Task input parameter */
     0,                       /* Priority of the task */
     &_sACNReceiveTask,       /* Task handle. */
