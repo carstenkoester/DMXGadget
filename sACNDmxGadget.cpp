@@ -50,8 +50,6 @@ void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const cha
 
   Serial.printf("Listening for data on DMX universe %d\n", universe.value());
 
-  _reconfigureWDT(DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT);
-
   // Start the receive task
   xTaskCreatePinnedToCore(
     _startSACNReceiveThread, /* Function to implement the task */
@@ -62,13 +60,17 @@ void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const cha
     &_sACNReceiveTask,       /* Task handle. */
     0                        /* Core where the task should run */
   );
-  esp_task_wdt_add_user("sACN_Receiver", &wdt_handle);
 
   Serial.printf("Waiting for source to lock and first DMX packets to arrive\n");
   while (!isLocked()) {
-    _statusLED.blink(200);
+    _whileSearching(200);
     delay(25);
   }
+  Serial.printf("Found source \"%s\"\n", recv.name());
+
+  // From here on, a gadget that receives nothing restarts.
+  _reconfigureWDT(DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT);
+  esp_task_wdt_add_user("sACN_Receiver", &wdt_handle);
 };
 
 void sACNDmxGadget::_wifiBegin()
@@ -86,7 +88,7 @@ void sACNDmxGadget::_wifiBegin()
     WiFi.begin(ssid.value().c_str(), passphrase.value().c_str());
 
     while ((WiFi.status() != WL_CONNECTED) && (waitCount < 600)) {
-      _statusLED.blink(100);
+      _whileSearching(100);
       delay(50);
       waitCount++;
     }
@@ -118,7 +120,7 @@ void sACNDmxGadget::_ethernetBegin()
   // The driver keeps the link and DHCP going by itself; only wait for the first address.
   Serial.printf("Waiting for Ethernet link and DHCP address (MAC %s)\n", _eth->macAddress().c_str());
   while (!_eth->hasIP()) {
-    _statusLED.blink(100);
+    _whileSearching(100);
     delay(50);
   }
   Serial.printf("Ethernet up, IP address %s\n", _eth->localIP().toString().c_str());
@@ -194,7 +196,9 @@ void sACNDmxGadget::_sACNReceiveLoop()
       portENTER_CRITICAL(&_bufferLock);
       recv.dmx(_dmxBuffer);   // copies the 512 slots
       portEXIT_CRITICAL(&_bufferLock);
-      esp_task_wdt_reset_user(wdt_handle);
+      if (wdt_handle != nullptr) {   // set once setup() has found the source
+        esp_task_wdt_reset_user(wdt_handle);
+      }
     } else if (haveSource && recv.name()[0] == '\0') {
       // The library timed the source out (2.5 s without data) and cleared its slots: so do we.
       haveSource = false;

@@ -58,7 +58,7 @@ class sACNDmxGadget : public dmxGadget {
     static portMUX_TYPE _bufferLock;              // receive task (writes) vs. getValues() (reads)
 
     TaskHandle_t _sACNReceiveTask;
-    esp_task_wdt_user_handle_t wdt_handle;
+    esp_task_wdt_user_handle_t wdt_handle = nullptr;
     void _wifiBegin();
     void _ethernetBegin();
     NetworkInterface* _eth = nullptr;

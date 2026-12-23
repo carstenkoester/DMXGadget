@@ -39,7 +39,7 @@ void DmxNowDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const c
 
   Serial.printf("Waiting for receiver to lock on a transmitter\n");
   while (!receiver.isLocked()) {
-    _statusLED.blink(200);
+    _whileSearching(200);
     delay(25);
   }
   Serial.printf("Found transmitter\n");
