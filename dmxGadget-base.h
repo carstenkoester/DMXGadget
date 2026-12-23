@@ -57,10 +57,15 @@
 class dmxGadget
 {
   public:
-    dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
-    // sketchFile and buildTime default to the caller's file and compile time (the defaults are
-    // evaluated in the sketch), for the startup banner. Sketches don't pass them.
-    void setup(std::vector<BLEConfigItem*> additionalBLEConfigItems, const char* sketchFile, const char* buildTime);
+    // sketchFile and buildTime are for the startup banner. Sketches don't pass them: the gadget
+    // classes have default arguments, which are evaluated in the sketch, so they give the sketch's
+    // file and compile time.
+    dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count, const char* sketchFile, const char* buildTime);
+
+    // The arguments are the sketch's own settings, if it has any: setup(), setup(speed),
+    // setup(speed, colour), ... They have to be global (or static): Bluetooth clients write to them.
+    template <typename... ConfigItems>
+    void setup(ConfigItems&... configItems) { _setup({&configItems...}); }
     void loop();
 
     virtual uint8_t getValue(unsigned int address) const = 0;
@@ -94,6 +99,9 @@ class dmxGadget
     dmxgadget_board_t _board;
 
   protected:
+    // What setup() does. The gadget classes add their own settings, call this one, then start receiving.
+    virtual void _setup(std::vector<BLEConfigItem*> configItems);
+
     // To be called over and over while setup() searches for a network or a transmitter, which can
     // take any time. Blinks the status LED, and restarts the gadget when a Bluetooth client
     // disconnects: new settings (e.g. the universe) are read at the start only.
@@ -128,6 +136,8 @@ class dmxGadget
     unsigned int _getBatteryChargeLevel() { return(battery ? battery->getBatteryChargeLevel() : 0); };
 
     std::string _appName;
+    const char* _sketchFile;
+    const char* _buildTime;
 
   private:
     uint32_t _cpuIdlePrev[portNUM_PROCESSORS] = {};

@@ -9,20 +9,21 @@
 
 #include "rf24DmxGadget.h"
 
-rf24DmxGadget::rf24DmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
-  dmxGadget(name, board, led_count),
+rf24DmxGadget::rf24DmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count,
+                             const char* sketchFile, const char* buildTime):
+  dmxGadget(name, board, led_count, sketchFile, buildTime),
   receiver(RF24_PIN_CE, RF24_PIN_CSN),
   wdmxID("Radio ID", DEFAULT_RF24_WDMX_ID, RF24_WDMX_ID_MIN, RF24_WDMX_ID_MAX)
 {
 };
 
-void rf24DmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const char* sketchFile, const char* buildTime)
+void rf24DmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
 {
   std::vector<BLEConfigItem*> extraConfigItems{
     &wdmxID
   };
   extraConfigItems.insert(extraConfigItems.end(), userConfigItems.begin(), userConfigItems.end());
-  dmxGadget::setup(extraConfigItems, sketchFile, buildTime);
+  dmxGadget::_setup(extraConfigItems);
 
   // Start the receiver
   receiver.debug = true;
