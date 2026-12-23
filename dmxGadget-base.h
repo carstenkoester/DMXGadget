@@ -23,6 +23,7 @@
 #include "dmxGadget-boards.h"
 #include "dmxGadget-slots.h"
 #include "dmxGadget-sketch.h"
+#include "DimmingCurve.h"
 
 
 #define DEFAULT_SCAN_WDT_TIMEOUT               120   // 2-minute watchdog timeout while searching (only for a hang: searching itself has no time limit)
