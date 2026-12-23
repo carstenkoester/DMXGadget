@@ -113,6 +113,10 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
   ~22.5 ms (~44 updates per second, about the rate of a full DMX universe), and longer strips
   cannot follow every DMX frame. Set `maxLedCount` before `setup()` to allow more, or to 0 for
   no "LED Count" setting (sketches laid out per pixel).
+- **Dimming curve** for LEDs (`DimmingCurve`), so that fades look even and start smoothly:
+  `DimmingCurve curve(2.2, 13)` (gamma, output bits), then `curve.convertValue(value)`. The default is
+  8 output bits, which suits `analogWrite()` as it is and NeoPixels; for PWM, 13 bits with
+  `analogWriteResolution()` keep the low end (see the `Dimmer` example).
 - **Status line** on the serial port every 5 s: reception counters, errors, CPU load per core, battery, BLE state.
 
 ## Boards
