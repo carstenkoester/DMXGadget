@@ -24,6 +24,7 @@ static std::string sketchName(const char* path)
 
 BLEConfig dmxGadget::config;
 StatusLED dmxGadget::_statusLED;
+SemaphoreHandle_t dmxGadget::_newValues = xSemaphoreCreateBinary();
 
 dmxGadget::dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
   strip(led_count, -1, NEOPIXEL_LED_CONFIG),
@@ -112,6 +113,14 @@ void dmxGadget::_applyBleTimeout() {
   _bleTimeoutApplied = bleConfigDisableSeconds;
   config.setTimeout((bleConfigDisableSeconds > 0) ? bleConfigDisableSeconds : 1,
                     [] { Serial.printf("Disabling Bluetooth configuration\n"); });
+}
+
+void dmxGadget::_signalNewValues() {
+  xSemaphoreGive(_newValues);   // a signal that is already pending stays one signal
+}
+
+bool dmxGadget::waitForNewValues(unsigned int timeoutMs) {
+  return xSemaphoreTake(_newValues, pdMS_TO_TICKS(timeoutMs)) == pdTRUE;
 }
 
 void dmxGadget::loop() {

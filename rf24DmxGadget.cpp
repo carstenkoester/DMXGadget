@@ -26,6 +26,11 @@ void rf24DmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const cha
 
   // Start the receiver
   receiver.debug = true;
+  receiver.onReceive([](bool changed) {
+    if (changed) {
+      _signalNewValues();
+    }
+  });
   unsigned long searchStart = millis();
   bool found = receiver.begin((wdmxID_t)wdmxID.value(), [this, searchStart] {
     _whileSearching(200);
@@ -41,6 +46,7 @@ void rf24DmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const cha
   }
 
   _reconfigureWDT(DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT);
+  _signalNewValues();   // the first values are new to the sketch, whatever they are
 };
 
 void rf24DmxGadget::loop()

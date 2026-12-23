@@ -19,9 +19,12 @@ DmxNowDmxGadget::DmxNowDmxGadget(const char* name, dmxgadget_board_t board, unsi
 {
 };
 
-void DmxNowDmxGadget::onReceive()
+void DmxNowDmxGadget::onReceive(bool changed)
 {
   _last_receive_millis = millis();
+  if (changed) {
+    _signalNewValues();
+  }
 }
 
 void DmxNowDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const char* sketchFile, const char* buildTime)
@@ -43,6 +46,7 @@ void DmxNowDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const c
     delay(25);
   }
   Serial.printf("Found transmitter\n");
+  _signalNewValues();   // the first values are new to the sketch, whatever they are
 
   _reconfigureWDT(DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT);
 };

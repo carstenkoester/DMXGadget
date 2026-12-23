@@ -27,6 +27,6 @@ void setup() {
 
 void loop() {
   gadget.loop();
+  gadget.waitForNewValues();   // returns when a DMX value changes, or after 25 ms
   analogWrite(LED_PIN, gadget.getValue(gadget.dmxAddress.value()));
-  delay(10);
 }

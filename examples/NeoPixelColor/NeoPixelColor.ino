@@ -23,8 +23,8 @@ void loop() {
   uint8_t rgb[3];
 
   gadget.loop();
+  gadget.waitForNewValues();   // returns when a DMX value changes, or after 25 ms
   gadget.getValues(gadget.dmxAddress.value(), sizeof(rgb), rgb);
   gadget.strip.fill(gadget.strip.Color(rgb[0], rgb[1], rgb[2]));
   gadget.strip.show();
-  delay(25);
 }

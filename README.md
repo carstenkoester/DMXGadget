@@ -15,6 +15,7 @@ void setup() { gadget.setup(); }
 
 void loop() {
   gadget.loop();
+  gadget.waitForNewValues();
   analogWrite(LED_PIN, gadget.getValue(gadget.dmxAddress.value()));
 }
 ```
@@ -64,6 +65,20 @@ universe return 0), so a sketch can switch protocols by changing the class name.
 To build one sketch for several protocols or boards without editing it, define the gadget with
 `DMXGADGET(gadget, DmxNowDmxGadget, "Candle", DMXGADGET_BOARD_SPARKLE_MOTION_MINI)`. It is the same as the
 definition above, but `-DGADGET_CLASS=...` and `-DGADGET_BOARD=...` can replace the class and the board.
+
+To follow changes without delay, call `waitForNewValues()` in `loop()` instead of `delay()`:
+
+```cpp
+void loop() {
+  gadget.loop();
+  gadget.waitForNewValues();   // returns when a slot changes, or after 25 ms
+  analogWrite(LED_PIN, gadget.getValue(gadget.dmxAddress.value()));
+}
+```
+
+`waitForNewValues(timeoutMs)` returns true if at least one slot of the universe has changed since the
+last call; `hasNewValues()` is the same without waiting. A sketch with a rhythm of its own (a flicker,
+a moving dot) keeps its `delay()` or `millis()` timing and simply reads the values.
 
 ## What the library does
 
