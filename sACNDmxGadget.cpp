@@ -71,6 +71,7 @@ void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const cha
   // From here on, a gadget that receives nothing restarts.
   _reconfigureWDT(DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT);
   esp_task_wdt_add_user("sACN_Receiver", &wdt_handle);
+  _signalNewValues();   // the first values are new to the sketch, whatever they are
 };
 
 void sACNDmxGadget::_wifiBegin()
@@ -187,15 +188,20 @@ void sACNDmxGadget::_startSACNReceiveThread(void* _this)
 
 void sACNDmxGadget::_sACNReceiveLoop()
 {
+  static uint8_t packet[DMXGADGET_SLOTS];
   bool haveSource = false;
   while(true) {
     if (recv.update()) {
       _last_receive_millis = millis();
       rxCount++;
       haveSource = true;
-      portENTER_CRITICAL(&_bufferLock);
-      recv.dmx(_dmxBuffer);   // copies the 512 slots
-      portEXIT_CRITICAL(&_bufferLock);
+      recv.dmx(packet);   // copies the 512 slots
+      if (memcmp(_dmxBuffer, packet, sizeof(_dmxBuffer)) != 0) {   // only this task writes the buffer
+        portENTER_CRITICAL(&_bufferLock);
+        memcpy(_dmxBuffer, packet, sizeof(_dmxBuffer));
+        portEXIT_CRITICAL(&_bufferLock);
+        _signalNewValues();
+      }
       if (wdt_handle != nullptr) {   // set once setup() has found the source
         esp_task_wdt_reset_user(wdt_handle);
       }
@@ -205,6 +211,7 @@ void sACNDmxGadget::_sACNReceiveLoop()
       portENTER_CRITICAL(&_bufferLock);
       memset(_dmxBuffer, 0, sizeof(_dmxBuffer));
       portEXIT_CRITICAL(&_bufferLock);
+      _signalNewValues();
     } else {
       // Nothing arrived: sleep one tick (1 ms) instead of polling the socket continuously,
       // which kept core 0 about half busy. lwIP queues packets that arrive meanwhile. (The

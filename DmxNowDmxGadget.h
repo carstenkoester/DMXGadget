@@ -28,7 +28,7 @@ class DmxNowDmxGadget : public dmxGadget {
     void getValues(unsigned int startAddress, unsigned int length, void* buffer) const { receiver.getValues(startAddress, length, buffer); };
     unsigned long last_receive_millis() const { return _last_receive_millis; };
 
-    static void onReceive();
+    static void onReceive(bool changed);
 
     DMXNow_Receiver receiver;
     BLEUIntConfigItem universe;

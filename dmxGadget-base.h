@@ -31,6 +31,7 @@
 #define DEFAULT_BLE_CONFIG_DISABLE_SECONDS      60   // Disable BLE configuration after one minute uptime
 #define DEFAULT_STATUS_SECONDS                   5   // Print status update every n seconds. Set to zero to disable.
 #define DEFAULT_DMX_SLOT                         1
+#define DEFAULT_NEW_VALUES_TIMEOUT_MS           25   // waitForNewValues()
 // Upper limit of the "LED Count" setting (gadget.maxLedCount, may be raised before setup()).
 // Sending one pixel takes ~30 us: 750 pixels take ~22.5 ms, ~44 updates per second, about the
 // rate of a full DMX universe. Longer strips cannot follow every DMX frame.
@@ -64,6 +65,15 @@ class dmxGadget
     virtual uint8_t getValue(unsigned int address) const = 0;
     virtual void getValues(unsigned int startAddress, unsigned int length, void* buffer) const = 0;
     virtual unsigned long last_receive_millis() const = 0;
+
+    // True if at least one slot of the universe has changed since the last call of hasNewValues() or
+    // waitForNewValues(). Repeated data without a change does not count.
+    bool hasNewValues() { return waitForNewValues(0); };
+
+    // The same, but if there is nothing new yet, wait for it, at most timeoutMs. Use it instead of a
+    // delay() in loop(), and the outputs follow a change at once. loop() still has to run often, for
+    // the status LED and the Bluetooth window: keep timeoutMs at 50 or below.
+    bool waitForNewValues(unsigned int timeoutMs = DEFAULT_NEW_VALUES_TIMEOUT_MS);
 
     void fatalError(unsigned int error_code);
 
@@ -99,6 +109,10 @@ class dmxGadget
     BLEUIntConfigItem* _ledCountItem = nullptr;
 
     static StatusLED _statusLED;
+
+    // From the receive path, after new slot values are in the buffer: wakes waitForNewValues().
+    static void _signalNewValues();
+    static SemaphoreHandle_t _newValues;
 
     unsigned long outputLoopCount = 0;
     unsigned long previousMillis = 0;
