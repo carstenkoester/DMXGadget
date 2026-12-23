@@ -26,8 +26,18 @@ void rf24DmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const cha
 
   // Start the receiver
   receiver.debug = true;
-  if (!receiver.begin((wdmxID_t)wdmxID.value(), this->onScan)) {
-    fatalError(DMXGADGET_ERROR_RADIO_MISSING);
+  unsigned long searchStart = millis();
+  bool found = receiver.begin((wdmxID_t)wdmxID.value(), [this, searchStart] {
+    _whileSearching(200);
+    return config.connected() || (millis() - searchStart < RF24_SEARCH_RESTART_SECONDS * 1000UL);
+  });
+  if (!found) {
+    if (!receiver.radioConnected()) {
+      fatalError(DMXGADGET_ERROR_RADIO_MISSING);
+    }
+    Serial.printf("No transmitter found in %d seconds, restarting\n", RF24_SEARCH_RESTART_SECONDS);
+    Serial.flush();
+    ESP.restart();
   }
 
   _reconfigureWDT(DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT);

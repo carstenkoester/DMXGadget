@@ -164,7 +164,13 @@ void dmxGadget::fatalError(unsigned int error_code) {
   ESP.restart();
 }
 
-void dmxGadget::onScan()
+void dmxGadget::_whileSearching(unsigned int blinkMillis)
 {
-  _statusLED.blink(200);
+  _statusLED.blink(blinkMillis);
+  if (config.getConnectionCount() > 0 && !config.connected()) {
+    Serial.printf("Bluetooth client disconnected while searching: restarting, to use its settings\n");
+    Serial.flush();
+    ESP.restart();
+  }
 }
+

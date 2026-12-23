@@ -84,8 +84,11 @@ definition above, but `-DGADGET_CLASS=...` and `-DGADGET_BOARD=...` can replace 
   2 blinks = the nRF24L01 does not respond (rf24DmxGadget). The BLE setting "Status LED
   Brightness" (0-100 %, default 100) dims it; 0 keeps it off in every state, for a dark stage.
   Power and charge LEDs that software cannot switch stay on (tape).
-- **Watchdog**: the board restarts when it hangs, or when it receives nothing for 20 s after
-  having locked onto a transmitter (2 minutes while still searching).
+- **Searching and watchdog**: a gadget that finds no network, source or transmitter keeps searching,
+  with all protocols, and stays configurable over Bluetooth while it does. When the Bluetooth client
+  disconnects, it restarts to use the new settings. Once it has locked onto a transmitter, it restarts
+  when it receives nothing for 20 s, or when it hangs. An RF24 gadget also restarts after 5 minutes of
+  searching, in case its radio has a fault that goes unnoticed.
 - **Battery monitoring** on boards with a battery voltage pin (Huzzah32, Feather ESP32 V2).
 - **NeoPixel strip**: with a LED count in the constructor, `gadget.strip` is an
   `Adafruit_NeoPixel` on the board's NeoPixel data pin, ready to use. The count is also a BLE

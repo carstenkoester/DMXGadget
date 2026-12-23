@@ -25,7 +25,7 @@
 #include "dmxGadget-sketch.h"
 
 
-#define DEFAULT_SCAN_WDT_TIMEOUT               120   // 2 Minute watchdog timeout during scan phase
+#define DEFAULT_SCAN_WDT_TIMEOUT               120   // 2-minute watchdog timeout while searching (only for a hang: searching itself has no time limit)
 #define DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT        20   // 20-second watchdog timeout after we've locked on a transmitter
 
 #define DEFAULT_BLE_CONFIG_DISABLE_SECONDS      60   // Disable BLE configuration after one minute uptime
@@ -83,7 +83,10 @@ class dmxGadget
     dmxgadget_board_t _board;
 
   protected:
-    static void onScan();                                         // Callback to be called during network search or channel scan
+    // To be called over and over while setup() searches for a network or a transmitter, which can
+    // take any time. Blinks the status LED, and restarts the gadget when a Bluetooth client
+    // disconnects: new settings (e.g. the universe) are read at the start only.
+    void _whileSearching(unsigned int blinkMillis);
     void _applyBleTimeout();
     unsigned int _bleTimeoutApplied = 0;
 

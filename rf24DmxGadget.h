@@ -15,6 +15,10 @@
 #define RF24_WDMX_ID_MIN                         0   // AUTO
 #define RF24_WDMX_ID_MAX                         7   // WHITE
 
+// While searching: restart after this many seconds without a transmitter (not while a Bluetooth
+// client is connected), in case the radio has a fault that its own checks do not see.
+#define RF24_SEARCH_RESTART_SECONDS            300
+
 #define RF24_PIN_CE                             25   // GPIO connected to nRF24L01 CE pin (module pin 3)
 #define RF24_PIN_CSN                             4   // GPIO connected to nRF24L01 CSN pin (module pin 4)
 
