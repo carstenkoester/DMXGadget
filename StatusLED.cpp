@@ -107,19 +107,19 @@ void StatusLED::breathe(const unsigned int cycle_time)
   _last_millis = currentMillis;
 }
 
-void StatusLED::error_blink(const unsigned int num_blinks)
+void StatusLED::errorBlink(const unsigned int num_blinks)
 {
   RETURN_IF_NO_STATUS_LED;
 
   off();
-  for (int j=0; j<error_blink_repeat_count; j++) {
-    delay(error_blink_low_time);
+  for (int j=0; j<errorBlinkRepeatCount; j++) {
+    delay(errorBlinkLowTime);
 
     for (int i=0; i<num_blinks; i++) {
       on();
-      delay(error_blink_cycle_time);
+      delay(errorBlinkCycleTime);
       off();
-      delay(error_blink_cycle_time);
+      delay(errorBlinkCycleTime);
     }
   }
 }

@@ -3,12 +3,12 @@
 // If a copy of the MPL was not distributed with this file, You can obtain one at
 // https://mozilla.org/MPL/2.0/.
 
-// dmxGadget receiving sACN (E1.31) over WiFi, or over wired Ethernet on boards that have it.
+// DMXGadget receiving sACN (E1.31) over WiFi, or over wired Ethernet on boards that have it.
 
-#ifndef sACNDmxGadget_h
-#define sACNDmxGadget_h
+#ifndef SACNGadget_h
+#define SACNGadget_h
 
-#include "dmxGadget-base.h"
+#include "DMXGadget-base.h"
 #include <sACN.h>
 #include <WiFi.h>
 #include <WiFiUdp.h>
@@ -20,10 +20,10 @@
 #define SACN_SSID_LENGTH                        32
 #define SACN_PASSPHRASE_LENGTH                  63   // WPA2/WPA3 passphrases: 8..63 characters
 
-class sACNDmxGadget : public dmxGadget {
+class SACNGadget : public DMXGadget {
   public:
-    sACNDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0,
-                  const char* sketchFile = __builtin_FILE(), const char* buildTime = __DATE__ " " __TIME__);
+    SACNGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0,
+               const char* sketchFile = __builtin_FILE(), const char* buildTime = __DATE__ " " __TIME__);
 
     void loop();
 
@@ -32,7 +32,7 @@ class sACNDmxGadget : public dmxGadget {
     // Copies slots that all come from the same sACN packet: the receive task (core 0) cannot
     // update the buffer while this copies.
     void getValues(unsigned int startAddress, unsigned int length, void* buffer) const;
-    unsigned long last_receive_millis() const { return _last_receive_millis; };
+    unsigned long lastReceiveMillis() const { return _lastReceiveMillis; };
 
     const bool isLocked() const { return((recv.name()[0] != '\0') && (rxCount > 3)); }; // Wait for at least three valid packets before declaring victory
 
@@ -54,7 +54,7 @@ class sACNDmxGadget : public dmxGadget {
     static unsigned long rxCount;
     static unsigned long previousRxCount;
 
-    static unsigned long _last_receive_millis;
+    static unsigned long _lastReceiveMillis;
     static uint8_t _dmxBuffer[DMXGADGET_SLOTS];   // copy of the last packet's slots
     static portMUX_TYPE _bufferLock;              // receive task (writes) vs. getValues() (reads)
 

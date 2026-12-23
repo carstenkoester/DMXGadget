@@ -7,23 +7,23 @@
 // builds without it (the Arduino IDE compiles every source file of a library).
 #if __has_include(<WirelessDMXReceiver.h>)
 
-#include "rf24DmxGadget.h"
+#include "RF24Gadget.h"
 
-rf24DmxGadget::rf24DmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count,
-                             const char* sketchFile, const char* buildTime):
-  dmxGadget(name, board, led_count, sketchFile, buildTime),
+RF24Gadget::RF24Gadget(const char* name, dmxgadget_board_t board, unsigned int led_count,
+                       const char* sketchFile, const char* buildTime):
+  DMXGadget(name, board, led_count, sketchFile, buildTime),
   receiver(RF24_PIN_CE, RF24_PIN_CSN),
   wdmxID("Radio ID", DEFAULT_RF24_WDMX_ID, RF24_WDMX_ID_MIN, RF24_WDMX_ID_MAX)
 {
 };
 
-void rf24DmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
+void RF24Gadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
 {
   std::vector<BLEConfigItem*> extraConfigItems{
     &wdmxID
   };
   extraConfigItems.insert(extraConfigItems.end(), userConfigItems.begin(), userConfigItems.end());
-  dmxGadget::_setup(extraConfigItems);
+  DMXGadget::_setup(extraConfigItems);
 
   // Start the receiver
   receiver.debug = true;
@@ -33,7 +33,7 @@ void rf24DmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
     }
   });
   unsigned long searchStart = millis();
-  bool found = receiver.begin((wdmxID_t)wdmxID.value(), [this, searchStart] {
+  bool found = receiver.begin(static_cast<WirelessDMXID>(wdmxID.value()), [this, searchStart] {
     _whileSearching(200);
     return config.connected() || (millis() - searchStart < RF24_SEARCH_RESTART_SECONDS * 1000UL);
   });
@@ -50,9 +50,9 @@ void rf24DmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
   _signalNewValues();   // the first values are new to the sketch, whatever they are
 };
 
-void rf24DmxGadget::loop()
+void RF24Gadget::loop()
 {
-  dmxGadget::loop();
+  DMXGadget::loop();
   unsigned long currentMillis = millis();
 
   // If we have received data in the last 1.5 seconds, blink happily. Otherwise, blink fast.
@@ -72,8 +72,8 @@ void rf24DmxGadget::loop()
       unsigned int deltaMillis = currentMillis-previousMillis;
 
       Serial.printf("WDMX ID %d (cfg %d), chan %d, Addr %d, Uptime: %d, RxCount: %d (+%d, %.2f/sec), invalid %d (+%d, %.2f/sec, %.2f%%), overruns %d (+%d, %.2f/sec, %.2f%%), seq err %d (+%d, %.2f/sec, %.2f%%), loop %d (+%d, %.2f/sec), cpu %s, bat %.2fV (%d%%), BLE act %d\n",
-        receiver.getId(),
-        (wdmxID_t)wdmxID.value(),
+        static_cast<int>(receiver.getId()),
+        wdmxID.value(),
         receiver.getChannel(),
         dmxAddress.value(),
         currentMillis/1000,

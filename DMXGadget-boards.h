@@ -3,8 +3,8 @@
 // If a copy of the MPL was not distributed with this file, You can obtain one at
 // https://mozilla.org/MPL/2.0/.
 
-#ifndef dmxGadget_boards_h
-#define dmxGadget_boards_h
+#ifndef DMXGadget_boards_h
+#define DMXGadget_boards_h
 
 #include "Arduino.h"
 
@@ -17,7 +17,7 @@ typedef struct {
   int16_t button {-1};
 } dmxgadget_board_pin_t;
 
-// Wired Ethernet on the board. Used by sACNDmxGadget: a board with Ethernet (begin set) receives
+// Wired Ethernet on the board. Used by SACNGadget: a board with Ethernet (begin set) receives
 // sACN over the cable, a board without over WiFi. Boards that can be built either way get two
 // entries (e.g. ..._NO_ETHERNET), like the status LED variants. Other protocols ignore it.
 // begin brings the interface up and returns it (DHCP keeps running in the background), or
