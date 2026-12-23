@@ -22,10 +22,9 @@
 
 class sACNDmxGadget : public dmxGadget {
   public:
-    sACNDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
+    sACNDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0,
+                  const char* sketchFile = __builtin_FILE(), const char* buildTime = __DATE__ " " __TIME__);
 
-    void setup(std::vector<BLEConfigItem*> userConfigItems = {},
-               const char* sketchFile = __builtin_FILE(), const char* buildTime = __DATE__ " " __TIME__);
     void loop();
 
     // DMX addresses are 1..512. Addresses outside that range (or before setup()) read as 0.
@@ -50,6 +49,8 @@ class sACNDmxGadget : public dmxGadget {
     static Receiver recv;
 
   protected:
+    void _setup(std::vector<BLEConfigItem*> userConfigItems) override;
+
     static unsigned long rxCount;
     static unsigned long previousRxCount;
 

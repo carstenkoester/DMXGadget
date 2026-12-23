@@ -11,8 +11,9 @@
 
 unsigned long DmxNowDmxGadget::_last_receive_millis = 0;
 
-DmxNowDmxGadget::DmxNowDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
-  dmxGadget(name, board, led_count),
+DmxNowDmxGadget::DmxNowDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count,
+                                 const char* sketchFile, const char* buildTime):
+  dmxGadget(name, board, led_count, sketchFile, buildTime),
   receiver(),
   universe("DMX Universe", DMXNOW_DEFAULT_UNIVERSE, UNIVERSE_MIN, UNIVERSE_MAX),
   channel("Wifi Channel", DMXNOW_WIFI_CHANNEL_AUTO, DMXNOW_WIFI_CHANNEL_AUTO, WIFI_CHANNEL_MAX)
@@ -27,14 +28,14 @@ void DmxNowDmxGadget::onReceive(bool changed)
   }
 }
 
-void DmxNowDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const char* sketchFile, const char* buildTime)
+void DmxNowDmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
 {
   std::vector<BLEConfigItem*> extraConfigItems{
     &channel,
     &universe
   };
   extraConfigItems.insert(extraConfigItems.end(), userConfigItems.begin(), userConfigItems.end());
-  dmxGadget::setup(extraConfigItems, sketchFile, buildTime);
+  dmxGadget::_setup(extraConfigItems);
 
   // Start the receiver
   receiver.debug = true;

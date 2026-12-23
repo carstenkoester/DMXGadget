@@ -24,10 +24,9 @@
 
 class rf24DmxGadget : public dmxGadget {
   public:
-    rf24DmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0);
+    rf24DmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0,
+                  const char* sketchFile = __builtin_FILE(), const char* buildTime = __DATE__ " " __TIME__);
 
-    void setup(std::vector<BLEConfigItem*> userConfigItems = {},
-               const char* sketchFile = __builtin_FILE(), const char* buildTime = __DATE__ " " __TIME__);
     void loop();
 
     uint8_t getValue(unsigned int address) const { return receiver.getValue(address); };
@@ -39,6 +38,8 @@ class rf24DmxGadget : public dmxGadget {
     BLEUIntConfigItem wdmxID;
 
   protected:
+    void _setup(std::vector<BLEConfigItem*> userConfigItems) override;
+
     unsigned long previousRxCount = 0;
     unsigned long previousInvalid = 0;
     unsigned long previousOverruns = 0;

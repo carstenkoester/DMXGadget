@@ -85,11 +85,11 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
 - **Configuration over Bluetooth LE** for the first 60 s after power-up (longer while a client is
   connected; `gadget.bleConfigDisableSeconds`), with [BLEConfig](https://github.com/carstenkoester/BLEConfig). The gadget's DMX
   address and protocol settings are built in; a sketch adds its own settings by passing
-  `BLEConfigItem`s to `setup()`:
+  them to `setup()`, as many as it has:
 
   ```cpp
   BLEUIntConfigItem numGroups("LED Groups", 4, 1, 170);
-  void setup() { gadget.setup({&numGroups}); }
+  void setup() { gadget.setup(numGroups); }
   ```
 
   Settings are stored in flash. BLE is switched off when the window closes, so it does not

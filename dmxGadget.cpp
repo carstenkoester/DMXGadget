@@ -26,13 +26,15 @@ BLEConfig dmxGadget::config;
 StatusLED dmxGadget::_statusLED;
 SemaphoreHandle_t dmxGadget::_newValues = xSemaphoreCreateBinary();
 
-dmxGadget::dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
+dmxGadget::dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count, const char* sketchFile, const char* buildTime):
   strip(led_count, -1, NEOPIXEL_LED_CONFIG),
   dmxAddress("DMX Address", DEFAULT_DMX_SLOT, DMX_ADDRESS_MIN, DMX_ADDRESS_MAX),
   statusLedBrightness("Status LED Brightness", DEFAULT_STATUS_LED_BRIGHTNESS, 0, 100)
 {
   _ledCount = led_count;
   _appName = name;
+  _sketchFile = sketchFile;
+  _buildTime = buildTime;
   _board = board;
 
   if (_board.pins.battery_voltage >= 0) {
@@ -53,7 +55,7 @@ void dmxGadget::_reconfigureWDT(unsigned int timeout, bool panic) {
   esp_task_wdt_reconfigure(&twdt_config);
 }
 
-void dmxGadget::setup(std::vector<BLEConfigItem*> additionalBLEConfigItems, const char* sketchFile, const char* buildTime)
+void dmxGadget::_setup(std::vector<BLEConfigItem*> configItems)
 {
   Serial.begin(115200);
   delay(500);
@@ -74,8 +76,8 @@ void dmxGadget::setup(std::vector<BLEConfigItem*> additionalBLEConfigItems, cons
     strip.updateLength(_ledCount);
   }
 
-  for(typename std::vector<BLEConfigItem*>::iterator iter = additionalBLEConfigItems.begin(); iter != additionalBLEConfigItems.end(); ++iter) {
-    config.addItem(**iter);
+  for (BLEConfigItem* item : configItems) {
+    config.addItem(*item);
   }
   config.addItem(statusLedBrightness);
   _statusLED.setBrightness(statusLedBrightness.value());
@@ -99,7 +101,7 @@ void dmxGadget::setup(std::vector<BLEConfigItem*> additionalBLEConfigItems, cons
 
   Serial.printf("Board type: %s\n", _board.display_name);
   Serial.printf("BLE name:   %s\n", config.getName().c_str());
-  Serial.printf("Compiled from Sketch file %s on %s\n", sketchName(sketchFile).c_str(), buildTime);
+  Serial.printf("Compiled from Sketch file %s on %s\n", sketchName(_sketchFile).c_str(), _buildTime);
   #if defined(ARDUINO_BOARD_NAME)
     Serial.printf("Arduino IDE board name: %s\n", ARDUINO_BOARD_NAME);
   #else

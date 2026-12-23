@@ -19,15 +19,16 @@ Receiver sACNDmxGadget::recv(sacn);
 unsigned long sACNDmxGadget::rxCount = 0;
 unsigned long sACNDmxGadget::previousRxCount = 0;
 
-sACNDmxGadget::sACNDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count):
-  dmxGadget(name, board, led_count),
+sACNDmxGadget::sACNDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count,
+                             const char* sketchFile, const char* buildTime):
+  dmxGadget(name, board, led_count, sketchFile, buildTime),
   universe("DMX Universe", DEFAULT_SACN_UNIVERSE, UNIVERSE_MIN, UNIVERSE_MAX),
   ssid("Wifi SSID", DEFAULT_SACN_SSID, SACN_SSID_LENGTH),
   passphrase("Wifi Passphrase", DEFAULT_SACN_PASSPHRASE, SACN_PASSPHRASE_LENGTH)
 {
 };
 
-void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const char* sketchFile, const char* buildTime)
+void sACNDmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
 {
   std::vector<BLEConfigItem*> extraConfigItems;
   if (!wired()) {
@@ -37,7 +38,7 @@ void sACNDmxGadget::setup(std::vector<BLEConfigItem*> userConfigItems, const cha
   }
   extraConfigItems.push_back(&universe);
   extraConfigItems.insert(extraConfigItems.end(), userConfigItems.begin(), userConfigItems.end());
-  dmxGadget::setup(extraConfigItems, sketchFile, buildTime);
+  dmxGadget::_setup(extraConfigItems);
 
   // Start the receiver
   if (wired()) {
