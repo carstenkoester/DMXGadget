@@ -22,6 +22,7 @@
 
 #include "dmxGadget-boards.h"
 #include "dmxGadget-slots.h"
+#include "dmxGadget-sketch.h"
 
 
 #define DEFAULT_SCAN_WDT_TIMEOUT               120   // 2 Minute watchdog timeout during scan phase
