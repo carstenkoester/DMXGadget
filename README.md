@@ -61,6 +61,10 @@ All three offer the same interface to the sketch: `getValue(address)` and
 `getValues(startAddress, length, buffer)` with DMX addresses 1 to 512 (reads outside the
 universe return 0), so a sketch can switch protocols by changing the class name.
 
+To build one sketch for several protocols or boards without editing it, define the gadget with
+`DMXGADGET(gadget, DmxNowDmxGadget, "Candle", DMXGADGET_BOARD_SPARKLE_MOTION_MINI)`. It is the same as the
+definition above, but `-DGADGET_CLASS=...` and `-DGADGET_BOARD=...` can replace the class and the board.
+
 ## What the library does
 
 - **Configuration over Bluetooth LE** for the first 60 s after power-up (longer while a client is
