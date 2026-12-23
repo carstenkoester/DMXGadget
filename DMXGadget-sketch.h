@@ -5,18 +5,18 @@
 
 // DMXGADGET(): defines a gadget whose protocol and board can be set when building.
 //
-//   DMXGADGET(gadget, DmxNowDmxGadget, "Lantern", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 30);
+//   DMXGADGET(gadget, DMXNowGadget, "Lantern", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 30);
 //
 // is the same as
 //
-//   DmxNowDmxGadget gadget("Lantern", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 30);
+//   DMXNowGadget gadget("Lantern", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 30);
 //
 // unless the sketch is built with -DGADGET_CLASS=... (another protocol's class) or
 // -DGADGET_BOARD=... (another board). One sketch can then be built for several protocols and boards
 // without changing it. The arguments after the board (the LED count) are optional.
 
-#ifndef dmxGadget_sketch_h
-#define dmxGadget_sketch_h
+#ifndef DMXGadget_sketch_h
+#define DMXGadget_sketch_h
 
 #ifdef GADGET_CLASS
 #define DMXGADGET_CLASS_OR(cls) GADGET_CLASS

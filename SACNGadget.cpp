@@ -7,28 +7,28 @@
 // builds without it (the Arduino IDE compiles every source file of a library).
 #if __has_include(<sACN.h>)
 
-#include "sACNDmxGadget.h"
+#include "SACNGadget.h"
 
-unsigned long sACNDmxGadget::_last_receive_millis = 0;
-uint8_t sACNDmxGadget::_dmxBuffer[DMXGADGET_SLOTS];
-portMUX_TYPE sACNDmxGadget::_bufferLock = portMUX_INITIALIZER_UNLOCKED;
+unsigned long SACNGadget::_lastReceiveMillis = 0;
+uint8_t SACNGadget::_dmxBuffer[DMXGADGET_SLOTS];
+portMUX_TYPE SACNGadget::_bufferLock = portMUX_INITIALIZER_UNLOCKED;
 
-WiFiUDP sACNDmxGadget::sacn;
-Receiver sACNDmxGadget::recv(sacn);
+WiFiUDP SACNGadget::sacn;
+Receiver SACNGadget::recv(sacn);
 
-unsigned long sACNDmxGadget::rxCount = 0;
-unsigned long sACNDmxGadget::previousRxCount = 0;
+unsigned long SACNGadget::rxCount = 0;
+unsigned long SACNGadget::previousRxCount = 0;
 
-sACNDmxGadget::sACNDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count,
-                             const char* sketchFile, const char* buildTime):
-  dmxGadget(name, board, led_count, sketchFile, buildTime),
+SACNGadget::SACNGadget(const char* name, dmxgadget_board_t board, unsigned int led_count,
+                       const char* sketchFile, const char* buildTime):
+  DMXGadget(name, board, led_count, sketchFile, buildTime),
   universe("DMX Universe", DEFAULT_SACN_UNIVERSE, UNIVERSE_MIN, UNIVERSE_MAX),
   ssid("Wifi SSID", DEFAULT_SACN_SSID, SACN_SSID_LENGTH),
   passphrase("Wifi Passphrase", DEFAULT_SACN_PASSPHRASE, SACN_PASSPHRASE_LENGTH)
 {
 };
 
-void sACNDmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
+void SACNGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
 {
   std::vector<BLEConfigItem*> extraConfigItems;
   if (!wired()) {
@@ -38,7 +38,7 @@ void sACNDmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
   }
   extraConfigItems.push_back(&universe);
   extraConfigItems.insert(extraConfigItems.end(), userConfigItems.begin(), userConfigItems.end());
-  dmxGadget::_setup(extraConfigItems);
+  DMXGadget::_setup(extraConfigItems);
 
   // Start the receiver
   if (wired()) {
@@ -75,7 +75,7 @@ void sACNDmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
   _signalNewValues();   // the first values are new to the sketch, whatever they are
 };
 
-void sACNDmxGadget::_wifiBegin()
+void SACNGadget::_wifiBegin()
 {
   WiFi.mode(WIFI_STA);
   // No modem sleep: with it, the AP buffers frames for the sleeping station. Measured on the
@@ -108,7 +108,7 @@ void sACNDmxGadget::_wifiBegin()
   }
 }
 
-void sACNDmxGadget::_ethernetBegin()
+void SACNGadget::_ethernetBegin()
 {
   _eth = _board.eth.begin(_board.eth);
   if (_eth == nullptr) {
@@ -128,7 +128,7 @@ void sACNDmxGadget::_ethernetBegin()
   Serial.printf("Ethernet up, IP address %s\n", _eth->localIP().toString().c_str());
 }
 
-String sACNDmxGadget::_networkStatus() const
+String SACNGadget::_networkStatus() const
 {
   if (wired()) {
     if (_eth == nullptr) {
@@ -139,9 +139,9 @@ String sACNDmxGadget::_networkStatus() const
   return String("SSID \"") + ssid.value().c_str() + "\"";
 }
 
-void sACNDmxGadget::loop()
+void SACNGadget::loop()
 {
-  dmxGadget::loop();
+  DMXGadget::loop();
   unsigned long currentMillis = millis();
 
   if (isLocked()) {
@@ -175,25 +175,25 @@ void sACNDmxGadget::loop()
   }
 }
 
-void sACNDmxGadget::getValues(unsigned int startAddress, unsigned int length, void* buffer) const
+void SACNGadget::getValues(unsigned int startAddress, unsigned int length, void* buffer) const
 {
   portENTER_CRITICAL(&_bufferLock);
   dmxgadget_get_slots(_dmxBuffer, startAddress, length, buffer);
   portEXIT_CRITICAL(&_bufferLock);
 }
 
-void sACNDmxGadget::_startSACNReceiveThread(void* _this)
+void SACNGadget::_startSACNReceiveThread(void* _this)
 {
-  ((sACNDmxGadget*)_this)->_sACNReceiveLoop();
+  ((SACNGadget*)_this)->_sACNReceiveLoop();
 }
 
-void sACNDmxGadget::_sACNReceiveLoop()
+void SACNGadget::_sACNReceiveLoop()
 {
   static uint8_t packet[DMXGADGET_SLOTS];
   bool haveSource = false;
   while(true) {
     if (recv.update()) {
-      _last_receive_millis = millis();
+      _lastReceiveMillis = millis();
       rxCount++;
       haveSource = true;
       recv.dmx(packet);   // copies the 512 slots

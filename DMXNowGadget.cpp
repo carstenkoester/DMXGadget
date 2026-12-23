@@ -5,37 +5,37 @@
 
 // Compiled only when the protocol library is available, so that a sketch using another protocol
 // builds without it (the Arduino IDE compiles every source file of a library).
-#if __has_include(<DMXNow_Receiver.h>)
+#if __has_include(<DMXNowReceiver.h>)
 
-#include "DmxNowDmxGadget.h"
+#include "DMXNowGadget.h"
 
-unsigned long DmxNowDmxGadget::_last_receive_millis = 0;
+unsigned long DMXNowGadget::_lastReceiveMillis = 0;
 
-DmxNowDmxGadget::DmxNowDmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count,
-                                 const char* sketchFile, const char* buildTime):
-  dmxGadget(name, board, led_count, sketchFile, buildTime),
+DMXNowGadget::DMXNowGadget(const char* name, dmxgadget_board_t board, unsigned int led_count,
+                           const char* sketchFile, const char* buildTime):
+  DMXGadget(name, board, led_count, sketchFile, buildTime),
   receiver(),
   universe("DMX Universe", DMXNOW_DEFAULT_UNIVERSE, UNIVERSE_MIN, UNIVERSE_MAX),
   channel("Wifi Channel", DMXNOW_WIFI_CHANNEL_AUTO, DMXNOW_WIFI_CHANNEL_AUTO, WIFI_CHANNEL_MAX)
 {
 };
 
-void DmxNowDmxGadget::onReceive(bool changed)
+void DMXNowGadget::onReceive(bool changed)
 {
-  _last_receive_millis = millis();
+  _lastReceiveMillis = millis();
   if (changed) {
     _signalNewValues();
   }
 }
 
-void DmxNowDmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
+void DMXNowGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
 {
   std::vector<BLEConfigItem*> extraConfigItems{
     &channel,
     &universe
   };
   extraConfigItems.insert(extraConfigItems.end(), userConfigItems.begin(), userConfigItems.end());
-  dmxGadget::_setup(extraConfigItems);
+  DMXGadget::_setup(extraConfigItems);
 
   // Start the receiver
   receiver.debug = true;
@@ -52,13 +52,13 @@ void DmxNowDmxGadget::_setup(std::vector<BLEConfigItem*> userConfigItems)
   _reconfigureWDT(DEFAULT_RECEIVE_LOOP_WDT_TIMEOUT);
 };
 
-void DmxNowDmxGadget::loop()
+void DMXNowGadget::loop()
 {
-  dmxGadget::loop();
+  DMXGadget::loop();
   unsigned long currentMillis = millis();
 
   // If we have received data in the last 3.5 seconds, blink happily. Otherwise, blink fast.
-  if (currentMillis < _last_receive_millis+3500) {
+  if (currentMillis < _lastReceiveMillis+3500) {
     _statusLED.breathe(1500);
   } else {
     _statusLED.blink(80);

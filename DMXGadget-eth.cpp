@@ -6,7 +6,7 @@
 // Ethernet bring-up for boards with wired Ethernet (see dmxgadget_board_eth_t). Only linked
 // when a board definition that uses one of these functions is referenced.
 
-#include "dmxGadget-boards.h"
+#include "DMXGadget-boards.h"
 #include <ETH.h>
 #include <SPI.h>
 

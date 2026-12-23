@@ -1,15 +1,15 @@
-# dmxGadget
+# DMXGadget
 
-Small DMX-controlled ESP32 props and costume pieces for theater (LED candles, flame bulbs,
-NeoPixel strips, ...), with everything except the output handled by the library.
+Small DMX-controlled ESP32 props, costume and set pieces for theater (LED candles, flame bulbs, wall
+sconces, chandeliers, NeoPixel strips, ...), with everything except the output handled by the library.
 
-A dmxGadget sketch only drives its outputs. Receiving DMX wirelessly, configuration, status
+A DMXGadget sketch only drives its outputs. Receiving DMX wirelessly, configuration, status
 indication, the watchdog and battery monitoring are done for it:
 
 ```cpp
-#include <DmxNowDmxGadget.h>
+#include <DMXNowGadget.h>
 
-DmxNowDmxGadget gadget("Candle", DMXGADGET_BOARD_SPARKLE_MOTION_MINI);
+DMXNowGadget gadget("Candle", DMXGADGET_BOARD_SPARKLE_MOTION_MINI);
 
 void setup() { gadget.setup(); }
 
@@ -20,7 +20,7 @@ void loop() {
 }
 ```
 
-dmxGadget is part of [dmx-gadgets](https://github.com/carstenkoester/dmx-gadgets): look there for
+DMXGadget is part of [dmx-gadgets](https://github.com/carstenkoester/dmx-gadgets): look there for
 complete, buildable props and transmitters, parts lists, setup guides and measurements.
 
 ## Protocols
@@ -30,7 +30,7 @@ The protocol is chosen at compile time by the gadget class (it usually depends o
 ```mermaid
 flowchart TD
     sketch["Your sketch<br/>(drives the outputs)"] --> gadget
-    gadget["DmxNowDmxGadget / sACNDmxGadget / rf24DmxGadget<br/>(board table, status LED, watchdog, battery)"]
+    gadget["DMXNowGadget / SACNGadget / RF24Gadget<br/>(board table, status LED, watchdog, battery)"]
     gadget --> dmxnow["DMXNow<br/>(ESP-NOW)"]
     gadget --> sacn["sACN<br/>(WiFi or Ethernet)"]
     gadget --> wdmx["WirelessDMXReceiver<br/>(nRF24L01)"]
@@ -39,23 +39,23 @@ flowchart TD
 
 | Class | Receives | From | Configurable over BLE |
 |---|---|---|---|
-| `DmxNowDmxGadget` | [DMXNow](https://github.com/carstenkoester/DMXNow) (ESP-NOW, a whole universe per packet) | a DMXNow transmitter (e.g. sACN over Ethernet in, DMXNow out) | DMX Address, DMX Universe, Wifi Channel |
-| `sACNDmxGadget` | sACN (E1.31) over WiFi, or over wired Ethernet on boards that have it | any lighting console or software that sends sACN, through a WiFi access point or the network | DMX Address, DMX Universe, Wifi SSID, Wifi Passphrase (write-only; WiFi only) |
-| `rf24DmxGadget` | [nRF24L01 wireless DMX](https://github.com/carstenkoester/WirelessDMXReceiver) | inexpensive commercial 2.4 GHz wireless DMX transmitters; needs an nRF24L01 module | DMX Address, Radio ID |
+| `DMXNowGadget` | [DMXNow](https://github.com/carstenkoester/DMXNow) (ESP-NOW, a whole universe per packet) | a DMXNow transmitter (e.g. sACN over Ethernet in, DMXNow out) | DMX Address, DMX Universe, Wifi Channel |
+| `SACNGadget` | sACN (E1.31) over WiFi, or over wired Ethernet on boards that have it | any lighting console or software that sends sACN, through a WiFi access point or the network | DMX Address, DMX Universe, Wifi SSID, Wifi Passphrase (write-only; WiFi only) |
+| `RF24Gadget` | [nRF24L01 wireless DMX](https://github.com/carstenkoester/WirelessDMXReceiver) | inexpensive commercial 2.4 GHz wireless DMX transmitters; needs an nRF24L01 module | DMX Address, Radio ID |
 
-`DmxNowDmxGadget` listens to universe 1, the DMXNow transmitter's default (defined in DMXNow). Its
+`DMXNowGadget` listens to universe 1, the DMXNow transmitter's default (defined in DMXNow). Its
 "Wifi Channel" setting is 0 by default: at every boot it scans channels 1-13 until it hears a
 transmitter sending its universe (a few seconds), so a gadget with default settings finds a
 transmitter on any channel. Set 1-13 to fix the channel instead.
 
 All three also have "Status LED Brightness" ("LED Count" too with a NeoPixel strip, see below), plus any settings the sketch adds.
 
-`sACNDmxGadget` uses wired Ethernet when the board definition has it (`DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`,
+`SACNGadget` uses wired Ethernet when the board definition has it (`DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`,
 `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO`; build the Olimex with the core's `esp32-poe-iso` board), and WiFi
 otherwise, including on the same hardware with the `..._NO_ETHERNET` board definitions.
 
-Each class has its own header, which needs only that protocol's library: `DmxNowDmxGadget.h`
-(DMXNow), `sACNDmxGadget.h` (sACN), `rf24DmxGadget.h` (WirelessDMXReceiver + RF24). `dmxGadget.h`
+Each class has its own header, which needs only that protocol's library: `DMXNowGadget.h`
+(DMXNow), `SACNGadget.h` (sACN), `RF24Gadget.h` (WirelessDMXReceiver + RF24). `DMXGadget.h`
 includes all three and needs all of those libraries.
 
 All three offer the same interface to the sketch: `getValue(address)` and
@@ -63,7 +63,7 @@ All three offer the same interface to the sketch: `getValue(address)` and
 universe return 0), so a sketch can switch protocols by changing the class name.
 
 To build one sketch for several protocols or boards without editing it, define the gadget with
-`DMXGADGET(gadget, DmxNowDmxGadget, "Candle", DMXGADGET_BOARD_SPARKLE_MOTION_MINI)`. It is the same as the
+`DMXGADGET(gadget, DMXNowGadget, "Candle", DMXGADGET_BOARD_SPARKLE_MOTION_MINI)`. It is the same as the
 definition above, but `-DGADGET_CLASS=...` and `-DGADGET_BOARD=...` can replace the class and the board.
 
 To follow changes without delay, call `waitForNewValues()` in `loop()` instead of `delay()`:
@@ -96,7 +96,7 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
   compete with WiFi/ESP-NOW for the radio during the show.
 - **Status LED**: shows scanning, receiving and configuration states on the board's status LED
   or status NeoPixel. Fatal errors blink a code (n blinks, pause), then the board restarts:
-  2 blinks = the nRF24L01 does not respond (rf24DmxGadget). The BLE setting "Status LED
+  2 blinks = the nRF24L01 does not respond (RF24Gadget). The BLE setting "Status LED
   Brightness" (0-100 %, default 100) dims it; 0 keeps it off in every state, for a dark stage.
   Power and charge LEDs that software cannot switch stay on (tape).
 - **Searching and watchdog**: a gadget that finds no network, source or transmitter keeps searching,
@@ -121,7 +121,7 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
 
 ## Boards
 
-Pin assignments come from a small board table (`dmxGadget-boards.h`):
+Pin assignments come from a small board table (`DMXGadget-boards.h`):
 
 | Constant | Board |
 |---|---|
@@ -155,7 +155,7 @@ Needs the Arduino ESP32 core **3.3 or later** (DMXNow uses ESP-NOW v2 packets).
   Battery_18650_Stats, NimBLE-Arduino, RF24, RingBuffer, sACN. Choose
   Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA) if the board offers it: a gadget
   is about 1.2 MB, which nearly fills the default scheme's 1.25 MB app partition.
-- **PlatformIO**: `lib_deps = https://github.com/carstenkoester/dmxGadget.git` (pulls in the
+- **PlatformIO**: `lib_deps = https://github.com/carstenkoester/DMXGadget.git` (pulls in the
   rest) and a platform with the Arduino ESP32 core 3.3+
   such as [pioarduino](https://github.com/pioarduino/platform-espressif32).
 

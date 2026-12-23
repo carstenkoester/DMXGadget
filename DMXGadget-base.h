@@ -3,12 +3,12 @@
 // If a copy of the MPL was not distributed with this file, You can obtain one at
 // https://mozilla.org/MPL/2.0/.
 
-// The dmxGadget base class: board, status LED, BLE configuration, watchdog, battery. Each
-// protocol's gadget class has its own header (DmxNowDmxGadget.h, sACNDmxGadget.h,
-// rf24DmxGadget.h), which needs only that protocol's library.
+// The DMXGadget base class: board, status LED, BLE configuration, watchdog, battery. Each
+// protocol's gadget class has its own header (DMXNowGadget.h, SACNGadget.h,
+// RF24Gadget.h), which needs only that protocol's library.
 
-#ifndef dmxGadget_base_h
-#define dmxGadget_base_h
+#ifndef DMXGadget_base_h
+#define DMXGadget_base_h
 
 #include <string>
 #include <vector>
@@ -20,9 +20,9 @@
 
 #include "StatusLED.h"
 
-#include "dmxGadget-boards.h"
-#include "dmxGadget-slots.h"
-#include "dmxGadget-sketch.h"
+#include "DMXGadget-boards.h"
+#include "DMXGadget-slots.h"
+#include "DMXGadget-sketch.h"
 #include "DimmingCurve.h"
 
 
@@ -39,7 +39,7 @@
 #define DEFAULT_MAX_LED_COUNT                  750
 
 // fatalError() codes: the status LED blinks the code (n blinks, pause), then the gadget restarts.
-#define DMXGADGET_ERROR_RADIO_MISSING            2   // nRF24L01 not responding (rf24DmxGadget)
+#define DMXGADGET_ERROR_RADIO_MISSING            2   // nRF24L01 not responding (RF24Gadget)
 #define DEFAULT_STATUS_LED_BRIGHTNESS          100   // percent; 0 keeps the status LED off
 
 // Valid ranges for the BLE configuration items. Writes outside these are rejected, and a stored
@@ -54,13 +54,13 @@
 #define NEOPIXEL_LED_CONFIG   NEO_RGB + NEO_KHZ800   // NEO_GRB / NEO_RGB / NEO_RGBW
 
 
-class dmxGadget
+class DMXGadget
 {
   public:
     // sketchFile and buildTime are for the startup banner. Sketches don't pass them: the gadget
     // classes have default arguments, which are evaluated in the sketch, so they give the sketch's
     // file and compile time.
-    dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count, const char* sketchFile, const char* buildTime);
+    DMXGadget(const char* name, dmxgadget_board_t board, unsigned int led_count, const char* sketchFile, const char* buildTime);
 
     // The arguments are the sketch's own settings, if it has any: setup(), setup(speed),
     // setup(speed, colour), ... They have to be global (or static): Bluetooth clients write to them.
@@ -70,7 +70,7 @@ class dmxGadget
 
     virtual uint8_t getValue(unsigned int address) const = 0;
     virtual void getValues(unsigned int startAddress, unsigned int length, void* buffer) const = 0;
-    virtual unsigned long last_receive_millis() const = 0;
+    virtual unsigned long lastReceiveMillis() const = 0;
 
     // True if at least one slot of the universe has changed since the last call of hasNewValues() or
     // waitForNewValues(). Repeated data without a change does not count.

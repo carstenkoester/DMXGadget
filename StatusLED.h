@@ -20,11 +20,11 @@ class StatusLED
     void setBrightness(const unsigned int percent);
 
     // Blink a number of times to indicate a specific error. Note that unlike other functions in ths class, this one will block.
-    void error_blink(const unsigned int num_blinks);
+    void errorBlink(const unsigned int num_blinks);
 
-    unsigned int error_blink_cycle_time = 300;
-    unsigned int error_blink_low_time = 2000;
-    unsigned int error_blink_repeat_count = 2;
+    unsigned int errorBlinkCycleTime = 300;
+    unsigned int errorBlinkLowTime = 2000;
+    unsigned int errorBlinkRepeatCount = 2;
 
   protected:
     void _write(const unsigned char level);   // level 0..255, scaled by the brightness

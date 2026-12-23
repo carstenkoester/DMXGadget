@@ -19,4 +19,4 @@ jobs:
   checks:
     uses: carstenkoester/dmx-gadgets/.github/workflows/library-checks.yml@main
     with:
-      library: dmxGadget
+      library: DMXGadget

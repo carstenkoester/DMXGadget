@@ -3,7 +3,7 @@
 // If a copy of the MPL was not distributed with this file, You can obtain one at
 // https://mozilla.org/MPL/2.0/.
 
-#include "dmxGadget-base.h"
+#include "DMXGadget-base.h"
 
 // "path/to/neopixel.ino.cpp" -> "neopixel.ino" (the IDE and PlatformIO compile a sketch as .ino.cpp)
 static std::string sketchName(const char* path)
@@ -22,11 +22,11 @@ static std::string sketchName(const char* path)
   return name;
 }
 
-BLEConfig dmxGadget::config;
-StatusLED dmxGadget::_statusLED;
-SemaphoreHandle_t dmxGadget::_newValues = xSemaphoreCreateBinary();
+BLEConfig DMXGadget::config;
+StatusLED DMXGadget::_statusLED;
+SemaphoreHandle_t DMXGadget::_newValues = xSemaphoreCreateBinary();
 
-dmxGadget::dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led_count, const char* sketchFile, const char* buildTime):
+DMXGadget::DMXGadget(const char* name, dmxgadget_board_t board, unsigned int led_count, const char* sketchFile, const char* buildTime):
   strip(led_count, -1, NEOPIXEL_LED_CONFIG),
   dmxAddress("DMX Address", DEFAULT_DMX_SLOT, DMX_ADDRESS_MIN, DMX_ADDRESS_MAX),
   statusLedBrightness("Status LED Brightness", DEFAULT_STATUS_LED_BRIGHTNESS, 0, 100)
@@ -46,7 +46,7 @@ dmxGadget::dmxGadget(const char* name, dmxgadget_board_t board, unsigned int led
   }
 };
 
-void dmxGadget::_reconfigureWDT(unsigned int timeout, bool panic) {
+void DMXGadget::_reconfigureWDT(unsigned int timeout, bool panic) {
   esp_task_wdt_config_t twdt_config = {
       .timeout_ms = timeout * 1000,
       .idle_core_mask = 0x03,    // Bitmask of all cores
@@ -55,7 +55,7 @@ void dmxGadget::_reconfigureWDT(unsigned int timeout, bool panic) {
   esp_task_wdt_reconfigure(&twdt_config);
 }
 
-void dmxGadget::_setup(std::vector<BLEConfigItem*> configItems)
+void DMXGadget::_setup(std::vector<BLEConfigItem*> configItems)
 {
   Serial.begin(115200);
   delay(500);
@@ -93,7 +93,7 @@ void dmxGadget::_setup(std::vector<BLEConfigItem*> configItems)
   }
 
   // Power the NeoPixel circuit, if it requires an amplifier circuit to be enabled (eg. Adafruit PropMaker).
-  // Pins are -1 when the board has none (dmxGadget-boards.h); 0 is a valid GPIO.
+  // Pins are -1 when the board has none (DMXGadget-boards.h); 0 is a valid GPIO.
   if (_board.pins.neopixel_power >= 0) {
     pinMode(_board.pins.neopixel_power, OUTPUT);
     digitalWrite(_board.pins.neopixel_power, HIGH);
@@ -111,21 +111,21 @@ void dmxGadget::_setup(std::vector<BLEConfigItem*> configItems)
 
 // BLEConfig closes the window bleConfigDisableSeconds after config.begin(), but not while a
 // client is connected. 0 closes it as soon as possible (BLEConfig's timeout 0 would keep it open).
-void dmxGadget::_applyBleTimeout() {
+void DMXGadget::_applyBleTimeout() {
   _bleTimeoutApplied = bleConfigDisableSeconds;
   config.setTimeout((bleConfigDisableSeconds > 0) ? bleConfigDisableSeconds : 1,
                     [] { Serial.printf("Disabling Bluetooth configuration\n"); });
 }
 
-void dmxGadget::_signalNewValues() {
+void DMXGadget::_signalNewValues() {
   xSemaphoreGive(_newValues);   // a signal that is already pending stays one signal
 }
 
-bool dmxGadget::waitForNewValues(unsigned int timeoutMs) {
+bool DMXGadget::waitForNewValues(unsigned int timeoutMs) {
   return xSemaphoreTake(_newValues, pdMS_TO_TICKS(timeoutMs)) == pdTRUE;
 }
 
-void dmxGadget::loop() {
+void DMXGadget::loop() {
   if (bleConfigDisableSeconds != _bleTimeoutApplied) {
     _applyBleTimeout();   // changed at run time (e.g. a diagnostic sketch)
   }
@@ -135,7 +135,7 @@ void dmxGadget::loop() {
   outputLoopCount++;
 }
 
-const char* dmxGadget::_cpuLoad() {
+const char* DMXGadget::_cpuLoad() {
 #if CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS
   // The idle task's run time over the elapsed time, on the run-time statistics clock. 32-bit
   // counters wrap (every ~71 minutes at 1 MHz); unsigned differences stay right as long as
@@ -166,16 +166,16 @@ const char* dmxGadget::_cpuLoad() {
 #endif
 }
 
-void dmxGadget::fatalError(unsigned int error_code) {
+void DMXGadget::fatalError(unsigned int error_code) {
   _reconfigureWDT(1, false);
 
   Serial.printf("FATAL ERROR: %d\n", error_code);
-  _statusLED.error_blink(error_code);
+  _statusLED.errorBlink(error_code);
   Serial.printf("Restarting...\n");
   ESP.restart();
 }
 
-void dmxGadget::_whileSearching(unsigned int blinkMillis)
+void DMXGadget::_whileSearching(unsigned int blinkMillis)
 {
   _statusLED.blink(blinkMillis);
   if (config.getConnectionCount() > 0 && !config.connected()) {

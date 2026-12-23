@@ -4,12 +4,12 @@
 // https://mozilla.org/MPL/2.0/.
 
 /*
-  dmxGadget-slots.h - Bounds-checked reads from a 512-slot DMX buffer (used for sACN, whose
+  DMXGadget-slots.h - Bounds-checked reads from a 512-slot DMX buffer (used for sACN, whose
   buffer is owned by the sACN library).
   Kept free of Arduino dependencies so it can be unit tested natively (test/).
 */
-#ifndef dmxGadget_slots_h
-#define dmxGadget_slots_h
+#ifndef DMXGadget_slots_h
+#define DMXGadget_slots_h
 
 #include <stdint.h>
 #include <string.h>
