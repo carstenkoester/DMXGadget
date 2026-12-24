@@ -121,7 +121,7 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
 
 ## Boards
 
-Pin assignments come from a small board table (`DMXGadget-boards.h`):
+Pin assignments come from a small board table (`src/DMXGadget-boards.h`):
 
 | Constant | Board |
 |---|---|
