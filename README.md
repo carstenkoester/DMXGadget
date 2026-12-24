@@ -148,14 +148,13 @@ PCB in WirelessDMXReceiver).
 
 Needs the Arduino ESP32 core **3.3 or later** (DMXNow uses ESP-NOW v2 packets).
 
-- **Arduino IDE**: install [BLEConfig](https://github.com/carstenkoester/BLEConfig),
-  [DMXNow](https://github.com/carstenkoester/DMXNow),
-  [WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver) and this
-  library into your `libraries` folder, and from the Library Manager: Adafruit NeoPixel,
-  Battery_18650_Stats, NimBLE-Arduino, RF24, RingBuffer, sACN. Choose
+- **Arduino IDE**: install DMXGadget from the Library Manager, and let it install the libraries it
+  needs when it asks (among them [BLEConfig](https://github.com/carstenkoester/BLEConfig),
+  [DMXNow](https://github.com/carstenkoester/DMXNow) and
+  [WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver)). Choose
   Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA) if the board offers it: a gadget
   is about 1.2 MB, which nearly fills the default scheme's 1.25 MB app partition.
-- **PlatformIO**: `lib_deps = https://github.com/carstenkoester/DMXGadget.git` (pulls in the
+- **PlatformIO**: `lib_deps = https://github.com/carstenkoester/DMXGadget.git#1.0.0` (pulls in the
   rest) and a platform with the Arduino ESP32 core 3.3+
   such as [pioarduino](https://github.com/pioarduino/platform-espressif32).
 

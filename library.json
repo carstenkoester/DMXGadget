@@ -1,6 +1,6 @@
 {
   "name": "DMXGadget",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Small DMX-controlled ESP32 props: wireless DMX reception, configuration and status handled for you.",
   "keywords": "dmx, dmx512, esp-now, sacn, e131, nrf24l01, neopixel, led, theater, props",
   "repository": {
@@ -49,15 +49,15 @@
     },
     {
       "name": "BLEConfig",
-      "version": "https://github.com/carstenkoester/BLEConfig.git"
+      "version": "https://github.com/carstenkoester/BLEConfig.git#1.0.0"
     },
     {
       "name": "DMXNow",
-      "version": "https://github.com/carstenkoester/DMXNow.git"
+      "version": "https://github.com/carstenkoester/DMXNow.git#1.0.0"
     },
     {
       "name": "WirelessDMXReceiver",
-      "version": "https://github.com/carstenkoester/WirelessDMXReceiver.git"
+      "version": "https://github.com/carstenkoester/WirelessDMXReceiver.git#1.0.0"
     }
   ]
 }
