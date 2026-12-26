@@ -48,16 +48,19 @@
       "version": "^1.1.0"
     },
     {
+      "owner": "carstenkoester",
       "name": "BLEConfig",
-      "version": "https://github.com/carstenkoester/BLEConfig.git#1.0.0"
+      "version": "^1.0.0"
     },
     {
+      "owner": "carstenkoester",
       "name": "DMXNow",
-      "version": "https://github.com/carstenkoester/DMXNow.git#1.0.0"
+      "version": "^1.0.0"
     },
     {
+      "owner": "carstenkoester",
       "name": "WirelessDMXReceiver",
-      "version": "https://github.com/carstenkoester/WirelessDMXReceiver.git#1.0.0"
+      "version": "^1.0.0"
     }
   ]
 }
