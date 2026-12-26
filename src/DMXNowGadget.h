@@ -16,6 +16,8 @@
 // DMXNow transmitter's.
 #define DMXNOW_WIFI_CHANNEL_AUTO                 0
 
+#define DMXNOW_SIGNAL_LOSS_MS                  800   // three missed packets: transmitters send at least every 250 ms
+
 class DMXNowGadget : public DMXGadget {
   public:
     DMXNowGadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0,
@@ -23,9 +25,8 @@ class DMXNowGadget : public DMXGadget {
 
     void loop();
 
-    uint8_t getValue(unsigned int address) const { return receiver.getValue(address); };
-    void getValues(unsigned int startAddress, unsigned int length, void* buffer) const { receiver.getValues(startAddress, length, buffer); };
-    unsigned long lastReceiveMillis() const { return _lastReceiveMillis; };
+    unsigned long lastReceiveMillis() const override { return receiver.lastRxMillis(); };
+    bool isHealthy() const override { return receiver.isHealthy(); };
 
     static void onReceive(bool changed);
 
@@ -36,12 +37,14 @@ class DMXNowGadget : public DMXGadget {
   protected:
     void _setup(std::vector<BLEConfigItem*> userConfigItems) override;
 
+    uint8_t _receivedValue(unsigned int address) const override { return receiver.getValue(address); };
+    void _receivedValues(unsigned int startAddress, unsigned int length, void* buffer) const override { receiver.getValues(startAddress, length, buffer); };
+    unsigned long _signalLossMillis() const override { return DMXNOW_SIGNAL_LOSS_MS; };
+
     unsigned long previousRxCount = 0;
     unsigned long previousInvalid = 0;
     unsigned long previousSeqErrors = 0;
     unsigned long previousWrongUniverse = 0;
-
-    static unsigned long _lastReceiveMillis;
 };
 
 #endif
