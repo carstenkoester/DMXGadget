@@ -13,16 +13,22 @@
  *   SACNGadget    sACN (E1.31) over WiFi ("Wifi SSID" / "Wifi Passphrase" via BLE), or over
  *                    wired Ethernet on boards that have it
  *   RF24Gadget    nRF24L01-based wireless DMX transmitters ("Radio ID"; needs an nRF24L01 module)
- * and the board to the one you use (DMXGadget-boards.h). Each class's header needs only that
- * protocol's library; <DMXGadget.h> includes all of them.
+ * Each class's header needs only that protocol's library; <DMXGadget.h> includes all of them.
+ *
+ * The gadget uses the pins of the board selected in the Arduino IDE. If DMXGadget does not know that
+ * board, or for add-ons such as the PropMaker FeatherWing, name one after the gadget's name:
+ *   DMXNowGadget gadget("Dimmer", DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24);
+ * All of them are in DMXGadget-boards.h.
  */
 #include <DMXNowGadget.h>
 
-#define LED_PIN  13   // any PWM-capable pin (Sparkle Motion Mini: GPIO 13 on the A0 pad)
+// Any PWM-capable pin (Sparkle Motion Mini: GPIO 13 on the A0 pad), but not the one of the status LED:
+// choose another one on the Huzzah32 and the Feather ESP32 V2, where that is GPIO 13.
+#define LED_PIN  13
 
 #define PWM_BITS 13   // PWM resolution: finer steps than the default 8 bits, for smooth fades
 
-DMXNowGadget gadget("Dimmer", DMXGADGET_BOARD_SPARKLE_MOTION_MINI);
+DMXNowGadget gadget("Dimmer");
 DimmingCurve curve(2.2, PWM_BITS);   // gamma 2.2
 
 void setup() {

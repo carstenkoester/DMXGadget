@@ -9,7 +9,7 @@ indication, the watchdog and battery monitoring are done for it:
 ```cpp
 #include <DMXNowGadget.h>
 
-DMXNowGadget gadget("Candle", DMXGADGET_BOARD_SPARKLE_MOTION_MINI);
+DMXNowGadget gadget("Candle");   // uses the pins of the board selected in the IDE
 
 void setup() { gadget.setup(); }
 
@@ -52,7 +52,7 @@ All three also have "Status LED Brightness" ("LED Count" too with a NeoPixel str
 
 `SACNGadget` uses wired Ethernet when the board definition has it (`DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`,
 `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO`; build the Olimex with the core's `esp32-poe-iso` board), and WiFi
-otherwise, including on the same hardware with the `..._NO_ETHERNET` board definitions.
+otherwise, including on the same hardware with `.withoutEthernet()` (see [Boards](#boards)).
 
 Each class has its own header, which needs only that protocol's library: `DMXNowGadget.h`
 (DMXNow), `SACNGadget.h` (sACN), `RF24Gadget.h` (WirelessDMXReceiver + RF24). `DMXGadget.h`
@@ -135,19 +135,44 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
 
 ## Boards
 
-Pin assignments come from a small board table (`src/DMXGadget-boards.h`):
+Pin assignments come from a small board table (`src/DMXGadget-boards.h`). If the sketch names no board,
+the gadget uses the one selected in the Arduino IDE (Tools > Board) or in PlatformIO:
 
-| Constant | Board |
+| Board | Constant | Found by itself |
+|---|---|---|
+| Adafruit Sparkle Motion Mini | `DMXGADGET_BOARD_SPARKLE_MOTION_MINI` | yes (Arduino IDE; PlatformIO has no entry for it) |
+| Adafruit Sparkle Motion | `DMXGADGET_BOARD_SPARKLE_MOTION` | yes (Arduino IDE; PlatformIO has no entry for it) |
+| Adafruit HUZZAH32 Feather | `DMXGADGET_BOARD_HUZZAH32` | yes |
+| HUZZAH32 with nRF24L01 adapter | `DMXGADGET_BOARD_HUZZAH32_RF24` | no |
+| HUZZAH32 with PropMaker FeatherWing and nRF24L01 adapter | `DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24` | no |
+| Adafruit Feather ESP32 V2 | `DMXGADGET_BOARD_FEATHER_ESP32_V2` | yes |
+| Seeed XIAO ESP32-S3 | `DMXGADGET_BOARD_XIAO_ESP32S3` | yes |
+| Waveshare ESP32-S3-ETH (W5500 Ethernet) | `DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH` | no |
+| Olimex ESP32-POE-ISO (LAN8720 Ethernet) | `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO` | yes |
+
+For the other ones, name the board after the gadget's name:
+
+```cpp
+DMXNowGadget gadget("Candle", DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH);
+```
+
+A LED count comes after the board; `DMXGADGET_BOARD_DEFAULT` is the selected board:
+
+```cpp
+DMXNowGadget gadget("Color", DMXGADGET_BOARD_DEFAULT, 30);
+```
+
+To use a board a little differently, change its definition on the spot. These can be combined:
+
+| | |
 |---|---|
-| `DMXGADGET_BOARD_SPARKLE_MOTION_MINI` | Adafruit Sparkle Motion Mini |
-| `DMXGADGET_BOARD_SPARKLE_MOTION` | Adafruit Sparkle Motion |
-| `DMXGADGET_BOARD_HUZZAH32` (`_NO_STATUS`) | Adafruit HUZZAH32 Feather |
-| `DMXGADGET_BOARD_FEATHER_ESP32_V2` | Adafruit Feather ESP32 V2 |
-| `DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24` | HUZZAH32 with PropMaker FeatherWing and nRF24L01 adapter |
-| `DMXGADGET_BOARD_HUZZAH32_RF24` | HUZZAH32 with nRF24L01 adapter |
-| `DMXGADGET_BOARD_XIAO_ESP32S3` (`_NO_STATUS_LED`) | Seeed XIAO ESP32-S3 |
-| `DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH` (`_NO_ETHERNET`) | Waveshare ESP32-S3-ETH (W5500 Ethernet) |
-| `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO` (`_NO_ETHERNET`) | Olimex ESP32-POE-ISO (LAN8720 Ethernet) |
+| `.withoutStatusLed()`, `.withStatusLed(pin)` | no status LED, or one on another pin |
+| `.withNeoPixel(dataPin)`, `.withNeoPixel(dataPin, powerPin)` | the NeoPixel strip on another pin, or on a board without a pin for it |
+| `.withoutEthernet()` | sACN over WiFi on a board that has Ethernet |
+
+```cpp
+DMXNowGadget gadget("Color", DMXGADGET_BOARD_XIAO_ESP32S3.withoutStatusLed().withNeoPixel(5), 30);
+```
 
 The nRF24L01 is expected on CE = GPIO 25, CSN = GPIO 4 and the default SPI pins (see the adapter
 PCB in WirelessDMXReceiver).

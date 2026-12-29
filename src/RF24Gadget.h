@@ -22,7 +22,7 @@
 
 class RF24Gadget : public DMXGadget {
   public:
-    RF24Gadget(const char* name, dmxgadget_board_t board, unsigned int led_count = 0,
+    RF24Gadget(const char* name, dmxgadget_board_t board = DMXGADGET_BOARD_DEFAULT, unsigned int led_count = 0,
                const char* sketchFile = __builtin_FILE(), const char* buildTime = __DATE__ " " __TIME__);
 
     void loop();
