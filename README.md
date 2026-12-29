@@ -48,7 +48,7 @@ flowchart TD
 transmitter sending its universe (a few seconds), so a gadget with default settings finds a
 transmitter on any channel. Set 1-13 to fix the channel instead.
 
-All three also have "Status LED Brightness" ("LED Count" too with a NeoPixel strip, see below), plus any settings the sketch adds.
+All three also have "Status LED Brightness" and "Start Count" ("LED Count" too with a NeoPixel strip, see below), plus any settings the sketch adds.
 
 `SACNGadget` uses wired Ethernet when the board definition has it (`DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`,
 `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO`; build the Olimex with the core's `esp32-poe-iso` board), and WiFi
@@ -118,6 +118,11 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
   receiver has a fault that it cannot repair, e.g. the nRF24L01 module stops responding. DMXGadget
   sets up the ESP32 task watchdog for this. `gadget.watchdogSeconds` changes the time; set it to 0
   before `setup()` if your sketch uses the watchdog itself.
+- **Start counter**: the BLE item "Start Count" counts every start of the gadget, whatever the reason. Write 0
+  before a show, and compare afterwards: more starts than times somebody switched the gadget on point to a
+  hardware problem, such as a loose battery contact. (Switching it on to read the counter counts too, and so
+  does the restart that uploads or changed settings may cause.) The serial port also shows why the gadget
+  started: power-on, brownout, watchdog, crash, ...
 - **Battery monitoring** on boards with a battery voltage pin (Huzzah32, Feather ESP32 V2).
 - **NeoPixel strip**: with a LED count in the constructor, `gadget.strip` is an
   `Adafruit_NeoPixel` on the board's NeoPixel data pin, ready to use. The count is also a BLE
@@ -132,7 +137,7 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
   `DimmingCurve curve(2.2, 13)` (gamma, output bits), then `curve.convertValue(value)`. The default is
   8 output bits, which suits `analogWrite()` as it is and NeoPixels; for PWM, 13 bits with
   `analogWriteResolution()` keep the low end (see the `Dimmer` example).
-- **Status line** on the serial port every 5 s: reception counters, errors, CPU load per core, battery, BLE state.
+- **Status line** on the serial port every 5 s: reception counters, errors, CPU load per core, battery, BLE state, starts.
 
 ## Boards
 

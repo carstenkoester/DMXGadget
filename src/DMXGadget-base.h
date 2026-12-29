@@ -110,6 +110,12 @@ class DMXGadget
     // passes it to setup(), like its own settings.
     BLEUIntConfigItem signalLossBlackoutSeconds;
 
+    // "Start Count": how often the gadget has started, whatever the reason. After a show, it should match
+    // the number of times somebody switched the gadget on; if it is higher, look for a loose battery
+    // contact, for example. Writing 0 over Bluetooth resets it; it counts from the next start.
+    BLEUIntConfigItem startCount;
+    static const char* startReason();   // why the gadget started this time, e.g. "power-on", "brownout"
+
     // The task watchdog restarts the gadget when loop() has not run for this long (a hang). Set
     // before setup(). 0: DMXGadget leaves the watchdog alone, and the sketch can use it.
     unsigned int watchdogSeconds = DEFAULT_WATCHDOG_SECONDS;

@@ -30,7 +30,8 @@ DMXGadget::DMXGadget(const char* name, dmxgadget_board_t board, unsigned int led
   strip(led_count, -1, NEOPIXEL_LED_CONFIG),
   dmxAddress("DMX Address", DEFAULT_DMX_SLOT, DMX_ADDRESS_MIN, DMX_ADDRESS_MAX),
   statusLedBrightness("Status LED Brightness", DEFAULT_STATUS_LED_BRIGHTNESS, 0, 100),
-  signalLossBlackoutSeconds("Signal Loss Blackout Seconds", 0, 0, SIGNAL_LOSS_BLACKOUT_MAX)
+  signalLossBlackoutSeconds("Signal Loss Blackout Seconds", 0, 0, SIGNAL_LOSS_BLACKOUT_MAX),
+  startCount("Start Count", 0)
 {
   // Without a NeoPixel pin, the strip stays empty: show() then does nothing.
   _ledCount = (board.pins.neopixel_data >= 0) ? led_count : 0;
@@ -102,6 +103,8 @@ void DMXGadget::_setup(std::vector<BLEConfigItem*> configItems)
   }
   config.addItem(statusLedBrightness);
   _statusLED.setBrightness(statusLedBrightness.value());
+  config.addItem(startCount);
+  startCount.setValue(startCount.value() + 1);
   config.advertise();
 
   // Start the strip
@@ -120,6 +123,7 @@ void DMXGadget::_setup(std::vector<BLEConfigItem*> configItems)
     digitalWrite(_board.pins.neopixel_power, HIGH);
   }
 
+  Serial.printf("Start %u, reason: %s\n", startCount.value(), startReason());
   Serial.printf("Board type: %s\n", _board.display_name);
   Serial.printf("BLE name:   %s\n", config.getName().c_str());
   Serial.printf("Compiled from Sketch file %s on %s\n", sketchName(_sketchFile).c_str(), _buildTime);
@@ -128,6 +132,24 @@ void DMXGadget::_setup(std::vector<BLEConfigItem*> configItems)
   #else
     Serial.println("Arduino IDE board name not known");
   #endif
+}
+
+const char* DMXGadget::startReason() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:   return "power-on";   // on most boards the reset button, too
+    case ESP_RST_EXT:       return "reset pin";
+    case ESP_RST_SW:        return "software";   // the gadget itself, or after an upload
+    case ESP_RST_PANIC:
+    case ESP_RST_CPU_LOCKUP: return "crash";
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:       return "watchdog";
+    case ESP_RST_BROWNOUT:  return "brownout";
+    case ESP_RST_PWR_GLITCH: return "power glitch";
+    case ESP_RST_DEEPSLEEP: return "deep sleep";
+    case ESP_RST_USB:       return "USB";
+    default:                return "other";
+  }
 }
 
 // BLEConfig closes the window bleConfigDisableSeconds after config.begin(), but not while a

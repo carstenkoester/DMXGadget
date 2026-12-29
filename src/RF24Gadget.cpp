@@ -60,7 +60,7 @@ void RF24Gadget::loop()
 
       unsigned int deltaMillis = currentMillis-previousMillis;
 
-      Serial.printf("WDMX ID %d (cfg %d), chan %d, Addr %d, Uptime: %d, RxCount: %d (+%d, %.2f/sec), invalid %d (+%d, %.2f/sec, %.2f%%), overruns %d (+%d, %.2f/sec, %.2f%%), seq err %d (+%d, %.2f/sec, %.2f%%), loop %d (+%d, %.2f/sec), cpu %s, bat %.2fV (%d%%), BLE act %d\n",
+      Serial.printf("WDMX ID %d (cfg %d), chan %d, Addr %d, Uptime: %d, RxCount: %d (+%d, %.2f/sec), invalid %d (+%d, %.2f/sec, %.2f%%), overruns %d (+%d, %.2f/sec, %.2f%%), seq err %d (+%d, %.2f/sec, %.2f%%), loop %d (+%d, %.2f/sec), cpu %s, bat %.2fV (%d%%), BLE act %d, start %u (%s)\n",
         static_cast<int>(receiver.getId()),
         wdmxID.value(),
         receiver.getChannel(),
@@ -73,7 +73,8 @@ void RF24Gadget::loop()
         outputLoopCount, outputLoopCount-previousOutputLoopCount, ((float)(outputLoopCount-previousOutputLoopCount)/deltaMillis*1000),
         _cpuLoad(),
         _getBatteryVolts(), _getBatteryChargeLevel(),
-        config.active()
+        config.active(),
+        startCount.value(), startReason()
       );
       previousMillis = currentMillis;
       previousRxCount = rxCount;
