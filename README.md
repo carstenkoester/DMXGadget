@@ -126,7 +126,8 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
   is `gadget.maxLedCount`, 750 by default: sending a pixel takes ~30 us, so 750 pixels take
   ~22.5 ms (~44 updates per second, about the rate of a full DMX universe), and longer strips
   cannot follow every DMX frame. Set `maxLedCount` before `setup()` to allow more, or to 0 for
-  no "LED Count" setting (sketches laid out per pixel).
+  no "LED Count" setting (sketches laid out per pixel). If the board definition has no NeoPixel data
+  pin, the gadget says so on the serial port at the start, and the strip has 0 pixels.
 - **Dimming curve** for LEDs (`DimmingCurve`), so that fades look even and start smoothly:
   `DimmingCurve curve(2.2, 13)` (gamma, output bits), then `curve.convertValue(value)`. The default is
   8 output bits, which suits `analogWrite()` as it is and NeoPixels; for PWM, 13 bits with
