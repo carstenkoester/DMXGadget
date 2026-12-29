@@ -145,7 +145,8 @@ class DMXGadget
     unsigned long _silentMillis() const;
     volatile bool _blackout = false;
 
-    unsigned int _ledCount;
+    unsigned int _ledCount;          // 0 if there is no strip, or no pin for it
+    bool _stripWithoutPin = false;   // the sketch wants a strip, but the board has no pin for it
     // "LED Count" setting: only for gadgets constructed with a LED count (that count is its
     // default) and maxLedCount > 0, created in setup() once maxLedCount is known. Read at setup(): a change over BLE
     // applies after the next restart. Sketches use strip.numPixels().

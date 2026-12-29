@@ -32,7 +32,9 @@ DMXGadget::DMXGadget(const char* name, dmxgadget_board_t board, unsigned int led
   statusLedBrightness("Status LED Brightness", DEFAULT_STATUS_LED_BRIGHTNESS, 0, 100),
   signalLossBlackoutSeconds("Signal Loss Blackout Seconds", 0, 0, SIGNAL_LOSS_BLACKOUT_MAX)
 {
-  _ledCount = led_count;
+  // Without a NeoPixel pin, the strip stays empty: show() then does nothing.
+  _ledCount = (board.pins.neopixel_data >= 0) ? led_count : 0;
+  _stripWithoutPin = (led_count > 0) && (_ledCount == 0);
   _appName = name;
   _sketchFile = sketchFile;
   _buildTime = buildTime;
@@ -42,8 +44,10 @@ DMXGadget::DMXGadget(const char* name, dmxgadget_board_t board, unsigned int led
     battery = new Battery18650Stats(_board.pins.battery_voltage);
   }
 
-  if ((_board.pins.neopixel_data >= 0) && (led_count > 0)) {
+  if (_ledCount > 0) {
     strip.setPin(_board.pins.neopixel_data);
+  } else {
+    strip.updateLength(0);
   }
 };
 
@@ -101,12 +105,12 @@ void DMXGadget::_setup(std::vector<BLEConfigItem*> configItems)
   config.advertise();
 
   // Start the strip
-  if ((_ledCount > 0) && (_board.pins.neopixel_data >= 0)) {
+  if (_ledCount > 0) {
     Serial.printf("Initializing NeoPixel strip on pin %d for %d LEDs\n", _board.pins.neopixel_data, _ledCount);
     strip.begin();
     strip.show();
-  } else {
-    Serial.printf("NeoPixel strip is zero length or has no pin, not initializing. Len %d pin %d\n", _ledCount, _board.pins.neopixel_data);
+  } else if (_stripWithoutPin) {
+    Serial.printf("No NeoPixel strip: the board definition \"%s\" has no NeoPixel data pin. Is it the right board?\n", _board.display_name);
   }
 
   // Power the NeoPixel circuit, if it requires an amplifier circuit to be enabled (eg. Adafruit PropMaker).
