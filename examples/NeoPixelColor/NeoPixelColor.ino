@@ -5,15 +5,16 @@
  * DMXGadget NeoPixel colour: a NeoPixel strip shows one colour from three DMX channels
  * (red, green, blue starting at the configured DMX address).
  *
- * The strip is on the board's NeoPixel data pin (DMXGadget-boards.h); DMXGadget sets it up
- * (gadget.strip is an Adafruit_NeoPixel). Pixel order: NEOPIXEL_LED_CONFIG in DMXGadget-base.h.
+ * The strip is on the NeoPixel data pin of the board selected in the Arduino IDE (DMXGadget-boards.h). For
+ * a board without one, or another pin: DMXGADGET_BOARD_DEFAULT.withNeoPixel(pin). DMXGadget sets the
+ * strip up (gadget.strip is an Adafruit_NeoPixel). Pixel order: NEOPIXEL_LED_CONFIG in DMXGadget-base.h.
  * Configurable over Bluetooth LE for 60 s after power-up as "Color-xxxxxx".
  */
 #include <DMXNowGadget.h>   // or SACNGadget.h / RF24Gadget.h (see the Dimmer example)
 
 #define LED_COUNT  30   // default of the "LED Count" setting (BLE)
 
-DMXNowGadget gadget("Color", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, LED_COUNT);
+DMXNowGadget gadget("Color", DMXGADGET_BOARD_DEFAULT, LED_COUNT);
 
 void setup() {
   gadget.setup(gadget.signalLossBlackoutSeconds);
