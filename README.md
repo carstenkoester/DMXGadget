@@ -176,7 +176,8 @@ WLED's partition layout has 1.5 MB for each firmware, and gadgets fit.
   update mode.
 - `#define DMXGADGET_NO_UPDATE_MODE` before the `#include` leaves update mode out. That saves about 140 KB of flash, and
   530 KB with RF24Gadget, which has no other use for WiFi.
-- Call `gadget.setup()` early in `setup()`: what comes before it is not under the watchdog's protection.
+- Call `gadget.setup()` early in `setup()`: the watchdog starts there. If new firmware hangs before it, switch the
+  gadget off and on, and the previous firmware is back.
 
 ## Boards
 
