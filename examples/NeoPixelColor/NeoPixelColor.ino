@@ -9,6 +9,8 @@
  * a board without one, or another pin: DMXGADGET_BOARD_DEFAULT.withNeoPixel(pin). DMXGadget sets the
  * strip up (gadget.strip is an Adafruit_NeoPixel). Pixel order: NEOPIXEL_LED_CONFIG in DMXGadget-base.h.
  * Configurable over Bluetooth LE for 60 s after power-up as "Color-xxxxxx".
+ * Arduino IDE: on boards with 4 MB flash, choose Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with
+ * OTA). The default scheme is too small ("Sketch too big").
  */
 #include <DMXNowGadget.h>   // or SACNGadget.h / RF24Gadget.h (see the Dimmer example)
 

@@ -77,6 +77,10 @@ static const esp_partition_t* previousFirmware() {
   if (other == nullptr || !updatedOverTheAir() || esp_ota_get_partition_description(other, &description) != ESP_OK) {
     return nullptr;
   }
+  esp_ota_img_states_t state;
+  if (esp_ota_get_state_partition(other, &state) == ESP_OK && (state == ESP_OTA_IMG_ABORTED || state == ESP_OTA_IMG_INVALID)) {
+    return nullptr;   // the bootloader has given it up
+  }
   uint64_t rejected = storedId(KEY_REJECTED);
   return (rejected != 0 && firmwareId(description) == rejected) ? nullptr : other;
 }
