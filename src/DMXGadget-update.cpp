@@ -8,6 +8,8 @@
 #include <WiFi.h>
 #include <esp_http_server.h>
 #include <esp_ota_ops.h>
+#include <esp_rom_sys.h>
+#include <nvs_flash.h>
 
 #include "DMXGadget-firmware.h"
 #include "DMXGadget-update.h"
@@ -21,6 +23,8 @@
 
 static RTC_NOINIT_ATTR dmxgadget_crash_count_t crashCount;
 static bool confirmed = false;
+static bool startChecked = false;
+static bool tooManyCrashes = false;
 
 // A number that tells one build from another: the beginning of its checksum
 static uint64_t firmwareId(const esp_app_desc_t& description) {
@@ -81,29 +85,64 @@ bool dmxgadget_can_update() {
   return esp_ota_get_next_update_partition(nullptr) != nullptr;
 }
 
-bool dmxgadget_check_start(bool afterCrash) {
-  uint32_t crashes = crashCount.start(afterCrash);
+// Did the last run end in a crash or hang?
+static bool afterCrash() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_PANIC:
+    case ESP_RST_CPU_LOCKUP:
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:
+      return true;
+    default:   // power-on and brownout are no crashes: a loose battery contact is not the firmware's fault
+      return false;
+  }
+}
+
+// Counts crashes, and goes back to the previous firmware (and restarts) if this one is new and does not run.
+static void checkStart() {
+  startChecked = true;
+  uint32_t crashes = crashCount.start(afterCrash());
+  nvs_flash_init();   // this early, the Arduino core has not done it yet. Does nothing the second time.
   uint64_t id = runningFirmwareId();
   confirmed = (id != 0) && (id == storedId(KEY_CONFIRMED));
-  if (crashes > 0) {
-    Serial.printf("%u crash(es) in a row%s\n", (unsigned int)crashes, confirmed ? "" : ", with new firmware");
-  }
   if (crashes < DMXGADGET_MAX_CRASHES) {
-    return false;
+    return;
   }
 
   const esp_partition_t* previous = previousFirmware();
   if (dmxgadget_choose_start(crashes, confirmed, previous != nullptr) == dmxgadget_start_t::PREVIOUS_FIRMWARE) {
     storeId(KEY_REJECTED, id);
     if (esp_ota_set_boot_partition(previous) == ESP_OK) {
-      Serial.printf("Going back to the previous firmware\n");
-      Serial.flush();
+      esp_rom_printf("The new firmware has crashed %u times: going back to the previous one\n", (unsigned int)crashes);
       crashCount.set(0);
-      ESP.restart();
+      esp_restart();
     }
-    Serial.printf("Cannot go back to the previous firmware: it is damaged\n");
   }
+  tooManyCrashes = true;
+}
+
+// The Arduino core calls this before setup(), and its own version returns false: new firmware is good as
+// soon as it starts. Here it is good once it gets to gadget.setup(). If it does not, the bootloader goes
+// back to the previous firmware at the next start. (Bootloaders without that feature, such as the one
+// that comes with WLED, just start it again: so crashes are counted here, not in gadget.setup().)
+extern "C" bool verifyRollbackLater() {
+  checkStart();
   return true;
+}
+
+bool dmxgadget_check_start() {
+  if (!startChecked) {
+    checkStart();
+  }
+  esp_ota_img_states_t state;
+  if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) == ESP_OK && state == ESP_OTA_IMG_PENDING_VERIFY) {
+    esp_ota_mark_app_valid_cancel_rollback();
+  }
+  if (crashCount.count > 0) {
+    Serial.printf("%u crash(es) in a row%s\n", (unsigned int)crashCount.count, confirmed ? "" : ", with new firmware");
+  }
+  return tooManyCrashes;
 }
 
 void dmxgadget_still_running() {

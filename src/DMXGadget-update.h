@@ -32,9 +32,10 @@ typedef void (*dmxgadget_update_mode_t)(const dmxgadget_update_info_t& info);
 // Is there room for a second firmware? Not with every partition scheme.
 bool dmxgadget_can_update();
 
-// To be called once at every start, as early as possible. Counts crashes, and goes back to the previous
-// firmware (and restarts) if this one is new and does not run. Returns true if update mode should start.
-bool dmxgadget_check_start(bool afterCrash);
+// To be called once at every start. Returns true if update mode should start, because the firmware has
+// crashed several times in a row. (If the firmware is new, the gadget has already gone back to the
+// previous one instead, before setup().)
+bool dmxgadget_check_start();
 
 // To be called again and again while the gadget runs.
 void dmxgadget_still_running();

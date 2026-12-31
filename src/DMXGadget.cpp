@@ -88,7 +88,7 @@ void DMXGadget::_setup(std::vector<BLEConfigItem*> configItems)
   _startWatchdog();
   _statusLED.setup(_board.pins.status_led);
 
-  bool afterCrashes = dmxgadget_check_start(_afterCrash());   // may go back to the previous firmware
+  bool afterCrashes = dmxgadget_check_start();
 
   // Start BLE Configuration
   config.begin(_appName.c_str());
@@ -146,19 +146,6 @@ void DMXGadget::_setup(std::vector<BLEConfigItem*> configItems)
   if (_updateMode != nullptr && (updateMode.value() == 1 || afterCrashes)) {
     updateMode.setValue(0);   // the next start is a normal one
     _runUpdateMode(afterCrashes);
-  }
-}
-
-bool DMXGadget::_afterCrash() {
-  switch (esp_reset_reason()) {
-    case ESP_RST_PANIC:
-    case ESP_RST_CPU_LOCKUP:
-    case ESP_RST_INT_WDT:
-    case ESP_RST_TASK_WDT:
-    case ESP_RST_WDT:
-      return true;
-    default:   // power-on and brownout are no crashes: a loose battery contact is not the firmware's fault
-      return false;
   }
 }
 

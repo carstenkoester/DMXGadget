@@ -164,7 +164,6 @@ class DMXGadget
     void _runUpdateMode(bool afterCrashes);
     void _checkUpdateRequest();
 
-    static bool _afterCrash();   // did the last run end in a crash or hang?
     void _startWatchdog();
     void _feedWatchdog();
     unsigned long _updateRequestMillis = 0;
