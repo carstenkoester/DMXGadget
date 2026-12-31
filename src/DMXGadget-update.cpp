@@ -10,6 +10,7 @@
 #include <esp_http_server.h>
 #include <esp_ota_ops.h>
 #include <esp_rom_sys.h>
+#include <hal/wdt_hal.h>
 #include <nvs_flash.h>
 
 #include "DMXGadget-firmware.h"
@@ -110,6 +111,7 @@ static void markSelectedFirmwareValid() {
 }
 
 // Makes the next start use the firmware in this slot. False: it is damaged, and nothing has changed.
+static bool switchedToOldFirmware = false;
 static bool switchTo(const esp_partition_t* slot) {
   esp_app_desc_t description;
   if (esp_ota_set_boot_partition(slot) != ESP_OK) {
@@ -117,16 +119,25 @@ static bool switchTo(const esp_partition_t* slot) {
   }
   if (esp_ota_get_partition_description(slot, &description) == ESP_OK && !dmxgadget_confirms_itself(description.idf_ver)) {
     markSelectedFirmwareValid();
+    switchedToOldFirmware = true;
   }
   return true;
 }
 
-// Restarts more thoroughly than esp_restart(): after a crash, that leaves the chip in a state in which other
-// firmware may not run (WLED 0.15 crashed again and again).
-[[noreturn]] static void restartChip() {
-  esp_rom_delay_us(20000);   // for the last characters on the serial port
-  esp_rom_software_reset_system();
-  while (true) {}
+[[noreturn]] static void restart() {
+  if (switchedToOldFirmware) {
+    // After a crash of this firmware, WLED 0.15 crashes again and again until the board is switched off and on.
+    // A normal restart leaves a part of the chip as it is; the RTC watchdog can reset all of it.
+    esp_rom_delay_us(20000);   // for the last characters on the serial port
+    wdt_hal_context_t watchdog = RWDT_HAL_CONTEXT_DEFAULT();
+    wdt_hal_init(&watchdog, WDT_RWDT, 0, false);
+    wdt_hal_write_protect_disable(&watchdog);
+    wdt_hal_config_stage(&watchdog, WDT_STAGE0, 1500, WDT_STAGE_ACTION_RESET_RTC);   // about 10 ms
+    wdt_hal_enable(&watchdog);
+    wdt_hal_write_protect_enable(&watchdog);
+    esp_rom_delay_us(1000000);
+  }
+  esp_restart();
 }
 
 bool dmxgadget_can_update() {
@@ -164,7 +175,7 @@ static void checkStart() {
     if (switchTo(previous)) {
       esp_rom_printf("The new firmware has crashed %u times: going back to the previous one\n", (unsigned int)crashes);
       crashCount.set(0);
-      restartChip();
+      restart();
     }
   }
   tooManyCrashes = true;
@@ -431,5 +442,5 @@ void dmxgadget_update_mode(const dmxgadget_update_info_t& info) {
     delay(20);
   }
   Serial.flush();
-  restartChip();
+  restart();
 }
