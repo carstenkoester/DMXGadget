@@ -57,10 +57,15 @@ void StatusLED::off()
 
 void StatusLED::blink(const unsigned int cycle_time)
 {
+  blink(cycle_time, cycle_time);
+}
+
+void StatusLED::blink(const unsigned int on_time, const unsigned int off_time)
+{
   RETURN_IF_NO_STATUS_LED;
   unsigned long currentMillis = millis();
 
-  if (currentMillis < _last_millis + cycle_time) {
+  if (currentMillis < _last_millis + ((_level == 0) ? off_time : on_time)) {
     return;
   }
 

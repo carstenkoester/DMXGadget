@@ -14,6 +14,7 @@ class StatusLED
     void on();
     void off();
     void blink(const unsigned int cycle_time);
+    void blink(const unsigned int on_time, const unsigned int off_time);
     void breathe(const unsigned int cycle_time);
 
     // 0..100 % of full brightness, applied to everything the LED shows. 0 keeps it off.

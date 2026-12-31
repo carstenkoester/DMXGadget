@@ -15,6 +15,9 @@
  *   RF24Gadget    nRF24L01-based wireless DMX transmitters ("Radio ID"; needs an nRF24L01 module)
  * Each class's header needs only that protocol's library; <DMXGadget.h> includes all of them.
  *
+ * Arduino IDE: on boards with 4 MB flash, choose Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with
+ * OTA). The default scheme is too small ("Sketch too big").
+ *
  * The gadget uses the pins of the board selected in the Arduino IDE. If DMXGadget does not know that
  * board, or for add-ons such as the PropMaker FeatherWing, name one after the gadget's name:
  *   DMXNowGadget gadget("Dimmer", DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24);

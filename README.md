@@ -123,6 +123,8 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
   hardware problem, such as a loose battery contact. (Switching it on to read the counter counts too, and so
   does the restart that uploads or changed settings may cause.) The serial port also shows why the gadget
   started: power-on, brownout, watchdog, crash, ...
+- **Updates over WiFi**, for gadgets that are hard to reach or have no USB port, and a way back when new
+  firmware does not run: see [Update mode](#update-mode).
 - **Battery monitoring** on boards with a battery voltage pin (Huzzah32, Feather ESP32 V2).
 - **NeoPixel strip**: with a LED count in the constructor, `gadget.strip` is an
   `Adafruit_NeoPixel` on the board's NeoPixel data pin, ready to use. The count is also a BLE
@@ -138,6 +140,44 @@ a moving dot) keeps its `delay()` or `millis()` timing and simply reads the valu
   8 output bits, which suits `analogWrite()` as it is and NeoPixels; for PWM, 13 bits with
   `analogWriteResolution()` keep the low end (see the `Dimmer` example).
 - **Status line** on the serial port every 5 s: reception counters, errors, CPU load per core, battery, BLE state, starts.
+
+## Update mode
+
+New firmware can be installed without a cable. There is no need for a WiFi network at the venue: the gadget
+opens its own one.
+
+1. Write 1 to the Bluetooth setting "Update Mode". The gadget restarts, and its status LED is on with
+   a short gap every 1.7 s. It receives no DMX now, and the LEDs of the prop stay dark.
+2. Join its WiFi network with a phone or computer. It has the gadget's Bluetooth name, e.g.
+   `Candle-0a1b2c`, and the password is `ota-` and that name: `ota-Candle-0a1b2c`. Phones may warn that this network has no
+   internet access: stay connected.
+3. Open <http://192.168.4.1>, choose the new firmware and press "Update". It takes about half a minute. All
+   settings are kept.
+
+The firmware file is the one ending in `.ino.bin` that the Arduino IDE writes with Sketch > Export Compiled Binary (not
+the one ending in `.merged.bin`), or `.pio/build/<env>/firmware.bin` with PlatformIO. From a script:
+`curl -T firmware.bin -X POST http://192.168.4.1/update`. Files that are damaged, too large or for another type
+of ESP32 are refused. After 10 minutes without a visitor, the gadget starts normally again.
+
+**When firmware does not run:** after three crashes or hangs in a row, new firmware that has never run for 30 s is
+given up, and the gadget goes back to the firmware from before the update. Firmware that did run before starts
+update mode instead. (A run of 5 minutes ends a row of crashes, so that a rare crash does not
+darken a show. Firmware installed over USB has nothing to go back to, and starts update mode.)
+
+**WLED:** a gadget can be installed on a board that runs WLED with WLED's own update page (if WLED refuses the
+file, tick "Ignore firmware validation"). The way back is a button on the
+gadget's page as long as WLED is the previous firmware, or WLED's `.bin` file at any time. Flash with
+WLED's partition layout has 1.5 MB for each firmware, and gadgets fit.
+
+**In the sketch:**
+
+- `gadget.updatePassword = "something else";` before `gadget.setup()` sets another password (8 to 63
+  characters). The default one keeps passers-by out, not somebody who has read this page; the network only exists in
+  update mode.
+- `#define DMXGADGET_NO_UPDATE_MODE` before the `#include` leaves update mode out. That saves about 140 KB of flash, and
+  530 KB with RF24Gadget, which has no other use for WiFi.
+- Call `gadget.setup()` early in `setup()`: the watchdog starts there. If new firmware hangs before it, switch the
+  gadget off and on, and the previous firmware is back.
 
 ## Boards
 
@@ -197,8 +237,9 @@ Needs the Arduino ESP32 core **3.3 or later** (DMXNow uses ESP-NOW v2 packets).
   needs when it asks (among them [BLEConfig](https://github.com/carstenkoester/BLEConfig),
   [DMXNow](https://github.com/carstenkoester/DMXNow) and
   [WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver)). Choose
-  Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA) if the board offers it: a gadget
-  is about 1.2 MB, which nearly fills the default scheme's 1.25 MB app partition.
+  Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA), or on boards with 8 MB flash the default one with
+  "3MB APP": a gadget is about 1.35 MB, and the default scheme of 4 MB boards has only 1.25 MB for it ("Sketch too big").
+  Schemes without OTA work too, but without [update mode](#update-mode).
 - **PlatformIO**: `lib_deps = carstenkoester/DMXGadget@^2.1.0` (pulls in the
   rest) and a platform with the Arduino ESP32 core 3.3+
   such as [pioarduino](https://github.com/pioarduino/platform-espressif32).

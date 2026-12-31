@@ -31,7 +31,8 @@ DMXGadget::DMXGadget(const char* name, dmxgadget_board_t board, unsigned int led
   dmxAddress("DMX Address", DEFAULT_DMX_SLOT, DMX_ADDRESS_MIN, DMX_ADDRESS_MAX),
   statusLedBrightness("Status LED Brightness", DEFAULT_STATUS_LED_BRIGHTNESS, 0, 100),
   signalLossBlackoutSeconds("Signal Loss Blackout Seconds", 0, 0, SIGNAL_LOSS_BLACKOUT_MAX),
-  startCount("Start Count", 0)
+  startCount("Start Count", 0),
+  updateMode("Update Mode", 0, 0, 1)
 {
   // Without a NeoPixel pin, the strip stays empty: show() then does nothing.
   _ledCount = (board.pins.neopixel_data >= 0) ? led_count : 0;
@@ -87,6 +88,8 @@ void DMXGadget::_setup(std::vector<BLEConfigItem*> configItems)
   _startWatchdog();
   _statusLED.setup(_board.pins.status_led);
 
+  bool afterCrashes = dmxgadget_check_start();
+
   // Start BLE Configuration
   config.begin(_appName.c_str());
   _applyBleTimeout();
@@ -105,6 +108,12 @@ void DMXGadget::_setup(std::vector<BLEConfigItem*> configItems)
   _statusLED.setBrightness(statusLedBrightness.value());
   config.addItem(startCount);
   startCount.setValue(startCount.value() + 1);
+  if (!dmxgadget_can_update()) {
+    _updateMode = nullptr;   // the partition scheme has no room for a second firmware
+  }
+  if (_updateMode != nullptr) {
+    config.addItem(updateMode);
+  }
   config.advertise();
 
   // Start the strip
@@ -132,6 +141,43 @@ void DMXGadget::_setup(std::vector<BLEConfigItem*> configItems)
   #else
     Serial.println("Arduino IDE board name not known");
   #endif
+
+  // Not earlier: the strip is dark now
+  if (_updateMode != nullptr && (updateMode.value() == 1 || afterCrashes)) {
+    updateMode.setValue(0);   // the next start is a normal one
+    _runUpdateMode(afterCrashes);
+  }
+}
+
+void DMXGadget::_runUpdateMode(bool afterCrashes) {
+  dmxgadget_update_info_t info;
+  info.name = config.getName().substr(0, 32);   // the longest name of a WiFi network
+  info.password = (updatePassword.length() >= 8 && updatePassword.length() <= 63) ? updatePassword : "ota-" + info.name;
+  info.firmware = sketchName(_sketchFile) + ", " + _buildTime;
+  info.afterCrashes = afterCrashes;
+  info.whileWaiting = [this] {
+    _feedWatchdog();
+    _statusLED.blink(1500, 200);   // on, with short gaps
+  };
+  if (!updatePassword.empty() && info.password != updatePassword) {
+    Serial.printf("updatePassword has to have 8 to 63 characters: using the default one\n");
+  }
+  config.end();   // Bluetooth off: all of the radio for WiFi
+  _updateMode(info);   // does not return
+}
+
+// "Update Mode" was written over Bluetooth: restart, a second later, so that the client gets its answer
+void DMXGadget::_checkUpdateRequest() {
+  if (_updateMode == nullptr || updateMode.value() == 0) {
+    return;
+  }
+  if (_updateRequestMillis == 0) {
+    _updateRequestMillis = millis();
+  } else if (millis() - _updateRequestMillis > 1000) {
+    Serial.printf("Restarting in update mode\n");
+    Serial.flush();
+    ESP.restart();
+  }
 }
 
 const char* DMXGadget::startReason() {
@@ -204,6 +250,8 @@ void DMXGadget::loop() {
     ESP.restart();
   }
   _checkSignal();
+  dmxgadget_still_running();
+  _checkUpdateRequest();
 
   if (bleConfigDisableSeconds != _bleTimeoutApplied) {
     _applyBleTimeout();   // changed at run time (e.g. a diagnostic sketch)
@@ -258,6 +306,8 @@ void DMXGadget::_whileSearching(unsigned int blinkMillis)
 {
   _feedWatchdog();
   _statusLED.blink(blinkMillis);
+  dmxgadget_still_running();
+  _checkUpdateRequest();
   if (config.getConnectionCount() > 0 && !config.connected()) {
     Serial.printf("Bluetooth client disconnected while searching: restarting, to use its settings\n");
     Serial.flush();
