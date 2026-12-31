@@ -23,6 +23,7 @@
 #include "DMXGadget-boards.h"
 #include "DMXGadget-slots.h"
 #include "DMXGadget-sketch.h"
+#include "DMXGadget-update.h"
 #include "DimmingCurve.h"
 
 
@@ -42,6 +43,16 @@
 #define DMXGADGET_ERROR_RADIO_MISSING            2   // nRF24L01 not responding (RF24Gadget); WiFi did not start (DMXNowGadget)
 #define DMXGADGET_ERROR_ETHERNET                 3   // Ethernet did not start (SACNGadget)
 #define DEFAULT_STATUS_LED_BRIGHTNESS          100   // percent; 0 keeps the status LED off
+
+// Update mode (firmware updates over WiFi) is part of every gadget, unless the sketch has
+//   #define DMXGADGET_NO_UPDATE_MODE
+// before it includes DMXGadget.h (or DMXNowGadget.h etc.). That saves flash, most of it (about 550 KB)
+// with RF24Gadget, which has no other use for WiFi.
+#ifdef DMXGADGET_NO_UPDATE_MODE
+#define DMXGADGET_UPDATE_MODE                  nullptr
+#else
+#define DMXGADGET_UPDATE_MODE                  dmxgadget_update_mode
+#endif
 
 // Valid ranges for the BLE configuration items. Writes outside these are rejected, and a stored
 // value outside them falls back to the default (BLEUIntConfigItem min/max).
@@ -66,7 +77,10 @@ class DMXGadget
     // The arguments are the sketch's own settings, if it has any: setup(), setup(speed),
     // setup(speed, colour), ... They have to be global (or static): Bluetooth clients write to them.
     template <typename... ConfigItems>
-    void setup(ConfigItems&... configItems) { _setup({&configItems...}); }
+    void setup(ConfigItems&... configItems) {
+      _updateMode = DMXGADGET_UPDATE_MODE;   // here, because this is compiled as part of the sketch
+      _setup({&configItems...});
+    }
     void loop();
 
     // DMX addresses are 1..512. Addresses outside that range read as 0, and so does every address
@@ -116,6 +130,12 @@ class DMXGadget
     BLEUIntConfigItem startCount;
     static const char* startReason();   // why the gadget started this time, e.g. "power-on", "brownout"
 
+    // "Update Mode": writing 1 restarts the gadget in update mode (see README). The WiFi network has the
+    // gadget's Bluetooth name. Its password is "ota-" and that name, unless the sketch sets another one
+    // before setup(): 8 to 63 characters.
+    BLEUIntConfigItem updateMode;
+    std::string updatePassword;
+
     // The task watchdog restarts the gadget when loop() has not run for this long (a hang). Set
     // before setup(). 0: DMXGadget leaves the watchdog alone, and the sketch can use it.
     unsigned int watchdogSeconds = DEFAULT_WATCHDOG_SECONDS;
@@ -140,8 +160,14 @@ class DMXGadget
     void _applyBleTimeout();
     unsigned int _bleTimeoutApplied = 0;
 
+    dmxgadget_update_mode_t _updateMode = nullptr;   // nullptr: the sketch does without
+    void _runUpdateMode(bool afterCrashes);
+    void _checkUpdateRequest();
+
+    static bool _afterCrash();   // did the last run end in a crash or hang?
     void _startWatchdog();
     void _feedWatchdog();
+    unsigned long _updateRequestMillis = 0;
 
     // Slots as they were received, without the blackout.
     virtual uint8_t _receivedValue(unsigned int address) const = 0;
