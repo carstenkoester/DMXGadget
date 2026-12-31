@@ -53,15 +53,16 @@ DMXGadget::DMXGadget(const char* name, dmxgadget_board_t board, unsigned int led
 };
 
 // The task watchdog belongs to DMXGadget alone: the receiver libraries don't use it. It restarts the
-// gadget when loop() (or, in setup(), the search) stops running, or when a task keeps a core so
-// busy that its idle task never runs.
+// gadget when loop() (or, in setup(), the search) stops running, or when a task keeps core 0, where
+// data is received, so busy that its idle task never runs. loop() runs on core 1 and may keep it
+// busy: a sketch does not have to wait in loop().
 void DMXGadget::_startWatchdog() {
   if (watchdogSeconds == 0) {
     return;
   }
   esp_task_wdt_config_t twdt_config = {
       .timeout_ms = watchdogSeconds * 1000,
-      .idle_core_mask = 0x03,    // Bitmask of all cores
+      .idle_core_mask = 1 << 0,    // core 0 only
       .trigger_panic = true,
   };
   esp_task_wdt_reconfigure(&twdt_config);
