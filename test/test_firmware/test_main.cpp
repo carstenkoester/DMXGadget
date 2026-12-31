@@ -57,6 +57,15 @@ void test_updated_over_the_air() {
   TEST_ASSERT_TRUE(dmxgadget_updated_over_the_air(EMPTY, 2));
 }
 
+void test_confirms_itself() {
+  TEST_ASSERT_FALSE(dmxgadget_confirms_itself("v3.3.6-16-gcc5440f6a2"));   // WLED 0.15.0
+  TEST_ASSERT_TRUE(dmxgadget_confirms_itself("4.4.8.240628"));             // WLED 16.1.0
+  TEST_ASSERT_TRUE(dmxgadget_confirms_itself("v5.5.1"));
+  TEST_ASSERT_TRUE(dmxgadget_confirms_itself("v10.0"));
+  TEST_ASSERT_FALSE(dmxgadget_confirms_itself(""));
+  TEST_ASSERT_FALSE(dmxgadget_confirms_itself("v"));
+}
+
 static uint8_t header[DMXGADGET_IMAGE_HEADER_SIZE];
 static void goodHeader(uint16_t chip) {
   memset(header, 0, sizeof(header));
@@ -86,6 +95,7 @@ int main(int, char**) {
   RUN_TEST(test_crash_count);
   RUN_TEST(test_crash_count_invalid_memory);
   RUN_TEST(test_updated_over_the_air);
+  RUN_TEST(test_confirms_itself);
   RUN_TEST(test_check_image);
   return UNITY_END();
 }

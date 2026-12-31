@@ -6,6 +6,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <esp_flash_partitions.h>
 #include <esp_http_server.h>
 #include <esp_ota_ops.h>
 #include <esp_rom_sys.h>
@@ -59,8 +60,12 @@ static void storeId(const char* key, uint64_t id) {
   }
 }
 
+static const esp_partition_t* otadataPartition() {
+  return esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_OTA, nullptr);
+}
+
 static bool updatedOverTheAir() {
-  const esp_partition_t* otadata = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_OTA, nullptr);
+  const esp_partition_t* otadata = otadataPartition();
   uint32_t sequence[2];
   if (otadata == nullptr ||
       esp_partition_read(otadata, 0, &sequence[0], sizeof(uint32_t)) != ESP_OK ||
@@ -83,6 +88,45 @@ static const esp_partition_t* previousFirmware() {
   }
   uint64_t rejected = storedId(KEY_REJECTED);
   return (rejected != 0 && firmwareId(description) == rejected) ? nullptr : other;
+}
+
+// Tells the bootloader that the selected firmware is good. If the power fails halfway, the entry is gone, and
+// the other one counts: the firmware that is running now.
+static void markSelectedFirmwareValid() {
+  const esp_partition_t* otadata = otadataPartition();
+  esp_ota_select_entry_t entry[2];
+  if (otadata == nullptr ||
+      esp_partition_read(otadata, 0, &entry[0], sizeof(entry[0])) != ESP_OK ||
+      esp_partition_read(otadata, otadata->size / 2, &entry[1], sizeof(entry[1])) != ESP_OK) {
+    return;
+  }
+  // The higher sequence number counts; an empty entry has 0xffffffff, which becomes 0 here
+  int selected = (entry[1].ota_seq + 1 > entry[0].ota_seq + 1) ? 1 : 0;
+  size_t offset = selected * (otadata->size / 2);
+  entry[selected].ota_state = ESP_OTA_IMG_VALID;
+  if (esp_partition_erase_range(otadata, offset, otadata->size / 2) == ESP_OK) {
+    esp_partition_write(otadata, offset, &entry[selected], sizeof(entry[selected]));
+  }
+}
+
+// Makes the next start use the firmware in this slot. False: it is damaged, and nothing has changed.
+static bool switchTo(const esp_partition_t* slot) {
+  esp_app_desc_t description;
+  if (esp_ota_set_boot_partition(slot) != ESP_OK) {
+    return false;
+  }
+  if (esp_ota_get_partition_description(slot, &description) == ESP_OK && !dmxgadget_confirms_itself(description.idf_ver)) {
+    markSelectedFirmwareValid();
+  }
+  return true;
+}
+
+// Restarts more thoroughly than esp_restart(): after a crash, that leaves the chip in a state in which other
+// firmware may not run (WLED 0.15 crashed again and again).
+[[noreturn]] static void restartChip() {
+  esp_rom_delay_us(20000);   // for the last characters on the serial port
+  esp_rom_software_reset_system();
+  while (true) {}
 }
 
 bool dmxgadget_can_update() {
@@ -117,10 +161,10 @@ static void checkStart() {
   const esp_partition_t* previous = previousFirmware();
   if (dmxgadget_choose_start(crashes, confirmed, previous != nullptr) == dmxgadget_start_t::PREVIOUS_FIRMWARE) {
     storeId(KEY_REJECTED, id);
-    if (esp_ota_set_boot_partition(previous) == ESP_OK) {
+    if (switchTo(previous)) {
       esp_rom_printf("The new firmware has crashed %u times: going back to the previous one\n", (unsigned int)crashes);
       crashCount.set(0);
-      esp_restart();
+      restartChip();
     }
   }
   tooManyCrashes = true;
@@ -314,7 +358,7 @@ static esp_err_t onUpdate(httpd_req_t* request) {
     }
   } else if (esp_ota_end(handle) != ESP_OK) {
     problem = "The file is damaged or incomplete.";
-  } else if (esp_ota_set_boot_partition(slot) != ESP_OK) {
+  } else if (!switchTo(slot)) {
     problem = "The gadget could not switch to the new firmware.";
   }
 
@@ -330,7 +374,7 @@ static esp_err_t onUpdate(httpd_req_t* request) {
 static esp_err_t onPrevious(httpd_req_t* request) {
   lastRequestMillis = millis();
   const esp_partition_t* previous = previousFirmware();
-  if (previous == nullptr || esp_ota_set_boot_partition(previous) != ESP_OK) {
+  if (previous == nullptr || !switchTo(previous)) {
     return answer(request, false, "There is no usable previous firmware. Nothing has changed.");
   }
   restartSoon = true;
@@ -386,6 +430,6 @@ void dmxgadget_update_mode(const dmxgadget_update_info_t& info) {
     info.whileWaiting();
     delay(20);
   }
-  ESP.restart();
-  while (true) {}   // not reached; tells the compiler that this function does not return
+  Serial.flush();
+  restartChip();
 }

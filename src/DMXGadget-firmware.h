@@ -61,6 +61,16 @@ inline bool dmxgadget_updated_over_the_air(uint32_t sequence1, uint32_t sequence
   return (sequence1 != EMPTY && sequence1 > 1) || (sequence2 != EMPTY && sequence2 > 1);
 }
 
+// New firmware has to tell the bootloader that it runs, or the bootloader goes back at the next start (if it
+// has that feature). Firmware made with ESP-IDF 3 does not know about this, e.g. WLED 0.15.
+// idfVersion: from the firmware's description, "v3.3.6-16-gcc5440f6a2" or "4.4.8.240628".
+inline bool dmxgadget_confirms_itself(const char* idfVersion) {
+  if (*idfVersion == 'v') {
+    idfVersion++;
+  }
+  return idfVersion[0] >= '1' && idfVersion[0] <= '9' && (idfVersion[0] >= '4' || (idfVersion[1] >= '0' && idfVersion[1] <= '9'));
+}
+
 #define DMXGADGET_IMAGE_HEADER_SIZE       36   // so much of a file is needed for dmxgadget_check_image()
 
 // Is this the beginning of firmware that can run here? Returns nullptr if it is, or what is wrong.
