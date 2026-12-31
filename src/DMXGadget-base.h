@@ -46,7 +46,7 @@
 
 // Update mode (firmware updates over WiFi) is part of every gadget, unless the sketch has
 //   #define DMXGADGET_NO_UPDATE_MODE
-// before it includes DMXGadget.h (or DMXNowGadget.h etc.). That saves flash, most of it (about 550 KB)
+// before it includes DMXGadget.h (or DMXNowGadget.h etc.). That saves flash: about 140 KB, and 530 KB
 // with RF24Gadget, which has no other use for WiFi.
 #ifdef DMXGADGET_NO_UPDATE_MODE
 #define DMXGADGET_UPDATE_MODE                  nullptr
